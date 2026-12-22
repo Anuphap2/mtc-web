@@ -5,7 +5,9 @@
     @if($heroPanel === 'director' && $director)
         <article class="hero-promo-card hero-promo-director">
             <div class="hero-promo-profile">
-                <img src="{{ $director->image ? asset('storage/'.$director->image) : asset('images/images.jpg') }}" alt="{{ $director->name }}">
+                <div class="hero-promo-portrait">
+                    <img src="{{ $director->image ? asset('storage/'.$director->image) : asset('images/images.jpg') }}" alt="{{ $director->name }}">
+                </div>
                 <div class="hero-promo-meta">
                     <span class="hero-promo-role">ผู้อำนวยการ</span>
                     <strong class="hero-promo-name">{{ $director->name }}</strong>
@@ -13,7 +15,12 @@
                 </div>
             </div>
             @if(filled($director->message))
-                <p class="hero-promo-message">{{ $director->message }}</p>
+                <blockquote class="hero-promo-quote">
+                    <svg class="hero-promo-mark" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M9.5 11.2c1.4 0 2.5 1.1 2.5 2.5v3.8c0 1.4-1.1 2.5-2.5 2.5H5.7c-1.4 0-2.5-1.1-2.5-2.5v-5.3c0-3.9 2.5-6.9 6.3-8l.8 2c-2.2.7-3.6 2.3-3.9 4.5.3-.3.9-.5 1.6-.5h1.5Zm10 0c1.4 0 2.5 1.1 2.5 2.5v3.8c0 1.4-1.1 2.5-2.5 2.5h-3.8c-1.4 0-2.5-1.1-2.5-2.5v-5.3c0-3.9 2.5-6.9 6.3-8l.8 2c-2.2.7-3.6 2.3-3.9 4.5.3-.3.9-.5 1.6-.5h1.5Z"/>
+                    </svg>
+                    <p class="hero-promo-message">{{ $director->message }}</p>
+                </blockquote>
             @endif
         </article>
     @elseif($heroPanel === 'news' && $panelStory)

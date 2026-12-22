@@ -1,6 +1,6 @@
 <x-public-layout>
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('home-extras.css') }}?v=home-7">
+        <link rel="stylesheet" href="{{ asset('home-extras.css') }}?v=home-11">
     @endpush
 
     @if(!empty($previewNews))
