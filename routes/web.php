@@ -41,20 +41,15 @@ Route::middleware('auth')->group(function () {
 // Prefix '/admin', Name Prefix 'admin.', Middleware 'auth' (and potentially 'admin' role middleware)
 Route::middleware(['auth', /* 'admin' */])->prefix('admin')->name('admin.')->group(function () {
 
-    // Admin Dashboard (Example)
-    Route::get('/', function () {
-        return view('admin.dashboard'); // Create this view if needed
-    })->name('dashboard');
+    Route::view('/', 'dashboard')->name('dashboard');
 
     // Resource Controllers for Admin
     Route::resource('categories', Admin\CategoryController::class);
+    Route::delete('posts/bulk-destroy', [Admin\PostController::class, 'bulkDestroy'])->name('posts.bulkDestroy');
     Route::resource('posts', Admin\PostController::class);
     Route::resource('menus', Admin\MenuController::class);
     Route::resource('users', Admin\UserController::class); // Assuming you have this
 
-    // --- Add Routes for DataTables and Bulk Delete ---
-    Route::get('posts-data', [Admin\PostController::class, 'getPostsData'])->name('posts.data');
-    Route::delete('posts/bulk-destroy', [Admin\PostController::class, 'bulkDestroy'])->name('posts.bulkDestroy');
 
     Route::get('/director/edit', [DirectorMessageController::class, 'edit'])->name('director.edit');
     Route::put('/director/update', [DirectorMessageController::class, 'update'])->name('director.update');

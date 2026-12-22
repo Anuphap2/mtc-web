@@ -1,37 +1,5 @@
 <x-public-layout>
 
-    <x-modal name="mourning-modal" :show="true" maxWidth="2xl">
-        <div class="relative p-10 text-center bg-white border-4 border-double border-gray-300">
-            {{-- รูปพระบรมฉายาลักษณ์ (ใส่ Filter Grayscale) --}}
-            <div class="mb-6">
-                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtWbalrvNJ5P2X1iuOiP9p5Q5INLWVyqYDvA&s"
-                    alt="สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง"
-                    class="mx-auto max-h-[450px] w-auto shadow-md grayscale">
-            </div>
-
-            {{-- ข้อความแสดงความไว้อาลัย --}}
-            <div class="space-y-6">
-                <h2 class="text-2xl font-bold text-gray-800">น้อมรำลึกในพระมหากรุณาธิคุณอันหาที่สุดมิได้</h2>
-
-                <div class="text-lg text-gray-700 leading-relaxed italic">
-                    <p>ข้าพระพุทธเจ้า คณะผู้บริหาร ครู บุคลากร และนักเรียน นักศึกษา</p>
-                    <p class="font-bold text-gray-900">วิทยาลัยเทคนิคแม่สอด</p>
-                    <p>ขอน้อมเกล้าน้อมกระหม่อมรำลึกในพระมหากรุณาธิคุณ</p>
-                    <p>สมเด็จพระนางเจ้าสิริกิติ์ พระบรมราชินีนาถ พระบรมราชชนนีพันปีหลวง</p>
-                </div>
-
-                <p class="text-md text-gray-500">สถิตในดวงใจตราบนิจนิรันดร์</p>
-            </div>
-
-            {{-- ปุ่มเข้าสู่เว็บไซต์ --}}
-            <div class="mt-8 border-t border-gray-100 pt-6">
-                <button @click="$dispatch('close')"
-                    class="px-12 py-4 bg-gradient-to-b from-gray-700 to-gray-900 text-gray-100 font-serif border-b-4 border-gray-950 rounded shadow-[0_10px_20px_rgba(0,0,0,0.3)] hover:brightness-110 hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-0 transition-all duration-150">
-                    <span class="tracking-widest">เข้าสู่เว็บไซต์</span>
-                </button>
-            </div>
-        </div>
-    </x-modal>
     {{-- 1. HERO SLIDER --}}
     <x-home.hero-slider :featuredPosts="$featuredPosts" />
 

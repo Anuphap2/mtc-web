@@ -12,20 +12,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    {{-- DataTables --}}
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
-
-    {{-- Quill Editor --}}
-    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
-    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
-
-    {{-- Tailwind / App CSS --}}
-    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-
-    <link rel="stylesheet" href="{{ asset('build/assets/app-B8F3QX7X.css') }}">
-    <script src="{{ asset('build/assets/app-CXDpL9bK.js') }}" defer></script>
-
+    @if(request()->routeIs('admin.posts.create', 'admin.posts.edit'))
+        <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+        <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    @endif
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('admin.css') }}">
     <style>
         body {
             font-family: 'Kanit', sans-serif;
@@ -33,7 +25,7 @@
 
         /* Sidebar */
         .sidebar-active {
-            background-color: #00A96E;
+            background-color: #076452;
             color: #fff;
         }
 
@@ -50,23 +42,6 @@
             color: #00A96E;
         }
 
-        /* DataTables */
-        .dataTables_wrapper select,
-        .dataTables_wrapper input {
-            @apply bg-white border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:ring-2 focus:ring-tech-green focus:border-tech-green;
-        }
-
-        .dataTables_wrapper .paginate_button {
-            @apply px-4 py-2 mx-1 rounded-md text-sm border border-gray-300 bg-white hover:bg-gray-100;
-        }
-
-        .dataTables_wrapper .paginate_button.current {
-            @apply bg-tech-green text-white border-tech-green shadow-sm;
-        }
-
-        .dataTables_wrapper .paginate_button.disabled {
-            @apply opacity-50 cursor-not-allowed;
-        }
     </style>
 
     @stack('styles')
@@ -112,16 +87,17 @@
         ];
     @endphp
 
-    <div x-data="{ sidebarOpen: true }" class="flex h-screen">
+    <div x-data="{ sidebarOpen: window.innerWidth >= 900 }" class="flex h-screen">
 
         {{-- Sidebar --}}
-        <aside :class="sidebarOpen ? 'w-64' : 'w-16'"
+        <aside style="flex-shrink:0;overflow:auto" :class="sidebarOpen ? 'w-64' : 'w-16'"
             class="bg-white shadow-lg h-full transition-all duration-300 flex flex-col relative">
 
             {{-- Logo + Toggle --}}
             <div class="flex items-center justify-between h-16 px-4 border-b border-gray-200">
 
-                <button @click="sidebarOpen = !sidebarOpen"
+                <strong x-show="sidebarOpen">เทคนิคแม่สอด</strong>
+                <button aria-label="ย่อหรือขยายเมนู" @click="sidebarOpen = !sidebarOpen"
                     class="p-2 bg-gray-200 rounded-full hover:bg-gray-300 shadow">
                     <svg x-show="sidebarOpen" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -137,11 +113,11 @@
             {{-- Menu Items --}}
             <nav class="flex-1 flex flex-col mt-2">
                 @foreach ($sidebarMenu as $item)
-                    @php $isActive = request()->routeIs($item['route']); @endphp
-                    <a href="{{ route($item['route']) }}"
+                    @php $isActive = request()->routeIs(str_replace('.index', '.*', $item['route'])) || ($item['route'] === 'dashboard' && request()->routeIs('admin.dashboard')); @endphp
+                    <a aria-label="{{ $item['title'] }}" title="{{ $item['title'] }}" href="{{ route($item['route']) }}"
                         class="flex items-center px-4 py-3 mx-2 my-1 rounded-lg transition-colors duration-200
                           {{ $isActive ? 'sidebar-active' : 'sidebar-inactive' }}">
-                        <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg style="flex:none" class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="{{ $item['icon'] }}" />
                         </svg>
@@ -171,13 +147,13 @@
         </aside>
 
         {{-- Main Content --}}
-        <main class="flex-1 overflow-y-auto p-6 md:p-10"> {{-- Add Padding here --}}
+        <main style="min-width:0" class="flex-1 overflow-y-auto p-6 md:p-10"> {{-- Add Padding here --}}
             <div class="container mx-auto max-w-7xl"> {{-- Container for content --}}
 
                 {{-- Page Title & Add Button (If needed) --}}
                 <div class="mb-6 flex flex-wrap justify-between items-center gap-4">
                     <h1 class="text-2xl font-semibold text-gray-800 leading-tight">
-                        {{ $title ?? 'Admin' }} {{-- Use $title prop --}}
+                        {{ $attributes->get('title', $title ?? 'ระบบจัดการเว็บไซต์') }} {{-- Use $title prop --}}
                     </h1>
                     {{-- Display Add Button if provided --}}
                     @isset($addButton)
@@ -220,11 +196,6 @@
 
 
 
-
-    {{-- JS --}}
-    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
 
     @stack('scripts')
 </body>

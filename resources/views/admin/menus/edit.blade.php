@@ -7,21 +7,21 @@
             @method('PUT') {{-- ใช้ PUT สำหรับ Update --}}
 
             <div class="mb-4">
-                <x-input-label for="name" :value="__('Name')" />
+                <x-input-label for="name" :value="__('ชื่อเมนู')" />
                 <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name', $menu->name)"
                     required />
                 <x-input-error :messages="$errors->get('name')" class="mt-2" />
             </div>
 
             <div class="mb-4">
-                <x-input-label for="url" value="URL (เช่น /contact-us หรือ # สำหรับ Dropdown)" />
+                <x-input-label for="url" value="ลิงก์ปลายทาง เช่น /posts หรือ # สำหรับเมนูที่ใช้เปิดเมนูย่อย" />
                 <x-text-input id="url" class="block mt-1 w-full" type="text" name="url" :value="old('url', $menu->url)"
                     required />
                 <x-input-error :messages="$errors->get('url')" class="mt-2" />
             </div>
 
             <div class="mb-4">
-                <x-input-label for="order" :value="__('ลำดับ (Order)')" />
+                <x-input-label for="order" :value="__('ลำดับการแสดงผล')" />
                 <x-text-input id="order" class="block mt-1 w-full" type="number" name="order" :value="old('order', $menu->order)"
                     required />
                 <x-input-error :messages="$errors->get('order')" class="mt-2" />
@@ -29,7 +29,7 @@
 
             {{-- --- เพิ่ม/แก้ไขส่วนนี้ --- --}}
             <div class="mb-4">
-                <x-input-label for="parent_id" :value="__('เมนูหลัก (Parent Menu - ถ้ามี)')" />
+                <x-input-label for="parent_id" :value="__('อยู่ใต้เมนู')" />
                 <select name="parent_id" id="parent_id"
                     class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
                     <option value="">-- ไม่มี (เมนูหลัก) --</option>

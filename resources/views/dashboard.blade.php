@@ -80,10 +80,10 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (\App\Models\Post::latest()->take(5)->get() as $post)
+                            @foreach (\App\Models\Post::with('category:id,name')->latest()->take(5)->get(['id','title','category_id','is_featured','created_at']) as $post)
                                 <tr class="hover:bg-gray-50">
                                     <td class="border px-4 py-2">{{ $post->id }}</td>
-                                    <td class="border px-4 py-2">{{ $post->title }}</td>
+                                    <td class="border px-4 py-2"><a href="{{ route('admin.posts.edit', $post) }}">{{ $post->title }}</a></td>
                                     <td class="border px-4 py-2">{{ $post->category?->name ?? '-' }}</td>
                                     <td class="border px-4 py-2 text-center">
                                         @if ($post->is_featured)

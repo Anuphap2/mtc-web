@@ -14,7 +14,10 @@ class CategoryController extends Controller
      */
     public function index()
     {
-        $categories = Category::latest()->paginate(10);
+        $term = trim(request()->string('q')->toString());
+        $categories = Category::withCount('posts')
+            ->when($term !== '', fn ($query) => $query->where('name', 'like', "%{$term}%"))
+            ->orderBy('name')->paginate(15)->withQueryString();
         return view('admin.categories.index', compact('categories'));
     }
 
@@ -65,11 +68,9 @@ class CategoryController extends Controller
      */
     public function destroy(Category $category)
     {
-        // ตรวจสอบว่ามี post หรือไม่ก่อนลบ (ถ้าต้องการป้องกัน)
-        // if ($category->posts()->exists()) {
-        //     return redirect()->route('admin.categories.index')
-        //                      ->with('error', 'ไม่สามารถลบประเภทข่าวที่มีข่าวอยู่ได้');
-        // }
+        if ($category->posts()->exists()) {
+            return back()->with('error', 'ย้ายข่าวไปประเภทอื่นก่อนลบประเภทนี้');
+        }
 
         $category->delete();
 
