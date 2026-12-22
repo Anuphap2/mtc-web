@@ -12,9 +12,15 @@ use Illuminate\Validation\Rules;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::latest()->paginate(10);
+        [$sort, $direction, $size] = AdminTable::options($request, ['name', 'username', 'created_at'], 'asc');
+        $term = trim($request->string('q')->toString());
+        $users = User::select('id', 'name', 'username', 'email', 'created_at')
+            ->when($term !== '', fn ($query) => $query->where(fn ($match) => $match
+                ->where('name', 'like', "%{$term}%")->orWhere('username', 'like', "%{$term}%")
+                ->orWhere('email', 'like', "%{$term}%")))
+            ->orderBy($sort, $direction)->orderByDesc('id')->paginate($size)->withQueryString();
         return view('admin.users.index', compact('users'));
     }
 

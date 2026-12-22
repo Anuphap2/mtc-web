@@ -30,7 +30,7 @@ class Menu extends Model
     public function children(): HasMany
     {
         // ต้องเรียงตาม 'order' ด้วย
-        return $this->hasMany(Menu::class, 'parent_id')->orderBy('order', 'asc');
+        return $this->hasMany(Menu::class, 'parent_id')->orderBy('order')->orderBy('id');
     }
 
     public function actionButtons(): string

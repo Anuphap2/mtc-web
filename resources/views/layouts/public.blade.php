@@ -30,11 +30,6 @@
     {{-- Swiper --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
-    {{-- Facebook SDK --}}
-    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/th_TH/sdk.js#xfbml=1&version=v18.0">
-    </script>
-
-   
     <style>
         body {
             font-family: 'Kanit', 'Figtree', sans-serif;
@@ -47,154 +42,14 @@
         }
     </style>
 
+    <link rel="stylesheet" href="{{ asset('navigation.css') }}">
     @stack('styles')
 </head>
 
 <body class="bg-gray-50 text-gray-700">
     <div class="min-h-screen flex flex-col">
 
-        {{-- [ปรับปรุง] 1. เพิ่ม x-data="{ mobileOpen: false }" เพื่อควบคุมเมนูมือถือ --}}
-        <header x-data="{ mobileOpen: false }" class="bg-white shadow-sm sticky top-0 z-50 border-b border-gray-200">
-            <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between items-center h-20">
-                    {{-- Logo --}}
-                    <a href="{{ route('home') }}" class="flex items-center space-x-3">
-                        <img class="h-14 w-auto" src="{{ asset('images/logo.webp') }}" alt="Logo MTC" loading="lazy">
-                        <span class="font-bold text-lg text-tech-slate-dark">วิทยาลัยเทคนิคแม่สอด</span>
-                    </a>
-
-                    {{-- Desktop Navigation --}}
-                    <nav class="hidden md:flex space-x-2 items-center">
-                        @isset($public_menus)
-                            @foreach ($public_menus as $menu)
-                                @if ($menu->children->isEmpty())
-                                    {{-- [ปรับปรุง] 2. เพิ่มเงื่อนไข Active State (ไฮไลท์เมนูปัจจุบัน) --}}
-                                    <a href="{{ url($menu->url) }}"
-                                        class="px-4 py-2 text-sm font-medium rounded-lg transition
-                                        {{ request()->is(ltrim($menu->url, '/'))
-                                            ? 'bg-tech-green/10 text-tech-green-dark font-semibold'
-                                            : 'text-gray-600 hover:bg-tech-slate-light hover:text-tech-green-dark' }}">
-                                        {{ $menu->name }}
-                                    </a>
-                                @else
-                                    {{-- [ปรับปรุง] 3. เช็ค Active State สำหรับ Dropdown (ถ้ามีเมนูลูก active) --}}
-                                    @php
-                                        $isDropdownActive = $menu->children->contains(
-                                            fn($child) => request()->is(ltrim($child->url, '/')),
-                                        );
-                                    @endphp
-                                    <div x-data="{ open: false }" class="relative" @click.outside="open = false" @keydown.escape="open = false">
-                                        <button @click="open = !open" :aria-expanded="open"
-                                            class="flex items-center px-4 py-2 text-sm font-medium rounded-lg transition
-                                            {{ $isDropdownActive
-                                                ? 'bg-tech-green/10 text-tech-green-dark font-semibold'
-                                                : 'text-gray-600 hover:bg-tech-slate-light hover:text-tech-green-dark' }}">
-                                            {{ $menu->name }}
-                                            <svg class="w-4 h-4 ml-1" fill="currentColor" viewBox="0 0 20 20"
-                                                xmlns="http://www.w3.org/2000/svg">
-                                                <path fill-rule="evenodd"
-                                                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                    clip-rule="evenodd"></path>
-                                            </svg>
-                                        </button>
-                                        <div x-show="open" x-transition:enter="transition ease-out duration-100"
-                                            x-transition:enter-start="transform opacity-0 scale-95"
-                                            x-transition:enter-end="transform opacity-100 scale-100"
-                                            x-transition:leave="transition ease-in duration-75"
-                                            x-transition:leave-start="transform opacity-100 scale-100"
-                                            x-transition:leave-end="transform opacity-0 scale-95"
-                                            class="absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-40 origin-top-left"
-                                            style="display: none;">
-                                            <div class="py-1">
-                                                @include('components.menu-children', ['items' => $menu->children])
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endif
-                            @endforeach
-                        @else
-                            <a href="{{ route('home') }}"
-                                class="px-4 py-2 text-sm font-medium text-gray-600 rounded-lg
-                                hover:bg-tech-slate-light hover:text-tech-green-dark transition">หน้าหลัก</a>
-                        @endisset
-                    </nav>
-
-                    {{-- [ปรับปรุง] 4. เพิ่มปุ่ม Hamburger สำหรับ Mobile --}}
-                    <div class="md:hidden">
-                        <button @click="mobileOpen = true"
-                            class="text-gray-600 hover:text-tech-green-dark p-2 rounded-md">
-                            <span class="sr-only">เปิดเมนู</span>
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M4 6h16M4 12h16m-7 6h7"></path>
-                            </svg>
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-
-            {{-- [ปรับปรุง] 5. เพิ่มแผงเมนูสำหรับ Mobile (Fullscreen) --}}
-            <div x-show="mobileOpen" x-transition:enter="transition ease-out duration-300"
-                x-transition:enter-start="opacity-0 transform -translate-x-full"
-                x-transition:enter-end="opacity-100 transform translate-x-0"
-                x-transition:leave="transition ease-in duration-200"
-                x-transition:leave-start="opacity-100 transform translate-x-0"
-                x-transition:leave-end="opacity-0 transform -translate-x-full"
-                class="fixed inset-0 z-[100] bg-white p-6 md:hidden" style="display: none;">
-
-                {{-- Mobile Menu Header (Logo + Close Button) --}}
-                <div class="flex justify-between items-center mb-8">
-                    <a href="{{ route('home') }}" class="flex items-center space-x-3">
-                        <img class="h-12 w-auto" src="{{ asset('images/logo.png') }}" alt="Logo MTC">
-                        <span class="font-bold text-base text-tech-slate-dark">วิทยาลัยเทคนิคแม่สอด</span>
-                    </a>
-                    <button @click="mobileOpen = false" class="text-gray-500 hover:text-tech-green-dark p-2">
-                        <span class="sr-only">ปิดเมนู</span>
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                            xmlns="http://www.w3.org/2000/svg">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
-                </div>
-
-                {{-- Mobile Menu Links --}}
-                <nav class="flex flex-col space-y-2">
-                    @isset($public_menus)
-                        @foreach ($public_menus as $menu)
-                            @if ($menu->children->isEmpty())
-                                <a href="{{ url($menu->url) }}"
-                                    class="block px-4 py-3 text-base rounded-lg
-                                    {{ request()->is(ltrim($menu->url, '/'))
-                                        ? 'bg-tech-green/10 text-tech-green-dark font-semibold'
-                                        : 'text-gray-700 hover:bg-tech-slate-light' }}">
-                                    {{ $menu->name }}
-                                </a>
-                            @else
-                                <div x-data="{ open: false }">
-                                    <button @click="open = !open"
-                                        class="flex justify-between items-center w-full px-4 py-3 text-base text-left rounded-lg text-gray-700 hover:bg-tech-slate-light">
-                                        <span>{{ $menu->name }}</span>
-                                        <svg class="w-5 h-5 transition-transform" :class="{ 'rotate-180': open }"
-                                            fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd"
-                                                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                clip-rule="evenodd"></path>
-                                        </svg>
-                                    </button>
-                                    <div x-show="open" x-transition
-                                        class="mt-2 space-y-1 pl-6 border-l-2 border-tech-green/50 ml-4">
-                                        @include('components.menu-children', ['items' => $menu->children])
-                                    </div>
-                                </div>
-                            @endif
-                        @endforeach
-                    @endisset
-                </nav>
-            </div>
-        </header>
+        @include('components.site-header')
 
         {{-- Main Content --}}
         <main class="flex-grow">
@@ -236,39 +91,39 @@
 
                     {{-- ระบบงานออนไลน์ --}}
                     <div>
-                        <h5 class="text-lg font-semibold text-white mb-4 font-['Sarabun']">ระบบงานออนไลน์</h5>
-                        <ul class="space-y-3 text-sm font-['Sarabun']">
+                        <h5 class="text-lg font-semibold text-white mb-3">ระบบงานออนไลน์</h5>
+                        <ul class="space-y-2 text-sm">
                             <li>
                                 <a href="https://admission.dbtmaesod.com/" target="_blank" rel="noopener noreferrer"
-                                    class="text-gray-300 hover:text-white hover:underline transition-colors flex items-center">
-                                    <span class="mr-2">›</span> ระบบรับสมัครนักเรียนนักศึกษา
+                                    class="hover:text-white hover:underline">
+                                    ระบบรับสมัครนักเรียนนักศึกษา
                                 </a>
                             </li>
                             <li>
                                 <a href="https://v-cop.go.th/" target="_blank" rel="noopener noreferrer"
-                                    class="text-gray-300 hover:text-white hover:underline transition-colors flex items-center">
-                                    <span class="mr-2">›</span> ระบบฐานข้อมูลอาชีวศึกษา (V-COP)
+                                    class="hover:text-white hover:underline">
+                                    ระบบฐานข้อมูลอาชีวศึกษา (V-COP)
                                 </a>
                             </li>
                             <li>
                                 <a href="https://maesod.appedr.com/edr/login.do" target="_blank"
                                     rel="noopener noreferrer"
-                                    class="text-gray-300 hover:text-white hover:underline transition-colors flex items-center">
-                                    <span class="mr-2">›</span> ระบบติดตามผู้เรียนสำหรับครูและเจ้าหน้าที่
+                                    class="hover:text-white hover:underline">
+                                    ระบบติดตามผู้เรียนสำหรับครูและเจ้าหน้าที่
                                 </a>
                             </li>
                             <li>
                                 <a href="https://maesod.appedr.com/edr/login.do" target="_blank"
                                     rel="noopener noreferrer"
-                                    class="text-gray-300 hover:text-white hover:underline transition-colors flex items-center">
-                                    <span class="mr-2">›</span> ระบบติดตามผู้เรียนสำหรับนักเรียน/นักศึกษา
+                                    class="hover:text-white hover:underline">
+                                    ระบบติดตามผู้เรียนสำหรับนักเรียน/นักศึกษา
                                 </a>
                             </li>
                             <li>
                                 <a href="https://maesod.appedr.com/edr/login.do" target="_blank"
                                     rel="noopener noreferrer"
-                                    class="text-gray-300 hover:text-white hover:underline transition-colors flex items-center">
-                                    <span class="mr-2">›</span> ระบบติดตามผู้เรียนสำหรับผู้ปกครอง
+                                    class="hover:text-white hover:underline">
+                                    ระบบติดตามผู้เรียนสำหรับผู้ปกครอง
                                 </a>
                             </li>
                         </ul>
@@ -299,7 +154,7 @@
         </footer>
 
     </div>
-    <div id="fb-root"></div>
+
 
     {{-- Swiper JS --}}
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>

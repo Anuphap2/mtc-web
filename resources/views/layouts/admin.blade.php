@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full font-kanit">
+<html lang="th" class="h-full font-kanit">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Admin - {{ config('app.name', 'Laravel') }}</title>
+    <title>{{ $attributes->get('title', 'หลังบ้าน') }} · เทคนิคแม่สอด</title>
 
     {{-- Fonts --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,186 +18,99 @@
     @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('admin.css') }}">
-    <style>
-        body {
-            font-family: 'Kanit', sans-serif;
-        }
-
-        /* Sidebar */
-        .sidebar-active {
-            background-color: #076452;
-            color: #fff;
-        }
-
-        .sidebar-active svg {
-            color: #fff;
-        }
-
-        .sidebar-inactive:hover {
-            background-color: #f3f4f6;
-            color: #1f2937;
-        }
-
-        .sidebar-inactive:hover svg {
-            color: #00A96E;
-        }
-
-    </style>
-
+    <script defer src="{{ asset('admin.js') }}"></script>
     @stack('styles')
 </head>
-
-<body class="h-full antialiased bg-gray-100">
-
+<body class="console" x-data="{ drawer:false }" @keydown.escape.window="drawer=false">
     @php
         $sidebarMenu = [
             [
-                'title' => 'Dashboard',
+                'title' => 'ภาพรวม',
                 'route' => 'dashboard',
                 'icon' =>
-                    'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1V9a1 1 0 011-1h2a1 1 0 011 1v10a1 1 0 001 1h3a1 1 0 001-1V9a1 1 0 01-1-1h-2a1 1 0 01-1-1V3z',
+                    'M3 10L12 3 21 10M5 9V21H10V14H14V21H19V9',
             ],
             [
-                'title' => 'จัดการเมนู',
+                'title' => 'เมนูเว็บไซต์',
                 'route' => 'admin.menus.index',
                 'icon' => 'M4 6h16M4 12h16M4 18h16',
             ],
             [
-                'title' => 'จัดการประเภทข่าว',
+                'title' => 'ประเภทข่าว',
                 'route' => 'admin.categories.index',
                 'icon' =>
                     'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10',
             ],
             [
-                'title' => 'จัดการข่าวสาร',
+                'title' => 'ข่าวสาร',
                 'route' => 'admin.posts.index',
                 'icon' =>
                     'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h7l2 2h5a2 2 0 012 2v10a2 2 0 01-2 2zM15 11a3 3 0 11-6 0 3 3 0 016 0z',
             ],
             [
-                'title' => 'ผู้อำนวยการ',
-                'route' => 'admin.director.edit',
-                'icon' => 'M12 4.354a4 4 0 110 5.292M8 20h8a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z',
+                'title' => 'ป๊อปอัปหน้าแรก',
+                'route' => 'admin.popup.edit',
+                'icon' => 'M3 4h18v16H3zM3 9h18M16 13h-6v3h6z',
             ],
             [
-                'title' => 'จัดการผู้ใช้',
+                'title' => 'ผู้อำนวยการ',
+                'route' => 'admin.director.edit',
+                'icon' => 'M3 5H21V19H3ZM3 6L12 13L21 6',
+            ],
+            [
+                'title' => 'ผู้ใช้งาน',
                 'route' => 'admin.users.index',
                 'icon' => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
             ],
         ];
     @endphp
 
-    <div x-data="{ sidebarOpen: window.innerWidth >= 900 }" class="flex h-screen">
 
-        {{-- Sidebar --}}
-        <aside style="flex-shrink:0;overflow:auto" :class="sidebarOpen ? 'w-64' : 'w-16'"
-            class="bg-white shadow-lg h-full transition-all duration-300 flex flex-col relative">
-
-            {{-- Logo + Toggle --}}
-            <div class="flex items-center justify-between h-16 px-4 border-b border-gray-200">
-
-                <strong x-show="sidebarOpen">เทคนิคแม่สอด</strong>
-                <button aria-label="ย่อหรือขยายเมนู" @click="sidebarOpen = !sidebarOpen"
-                    class="p-2 bg-gray-200 rounded-full hover:bg-gray-300 shadow">
-                    <svg x-show="sidebarOpen" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M6 18L18 6M6 6l12 12" />
+    <button class="veil" x-cloak x-show="drawer" @click="drawer=false" aria-label="ปิดเมนู"></button>
+    <aside class="rail" :class="{ shown:drawer }">
+        <a class="brand" href="{{ route('admin.dashboard') }}">
+            <img src="{{ asset('images/logo.webp') }}" alt="" width="46" height="46">
+            <div>เทคนิคแม่สอด<small>ระบบจัดการเว็บไซต์</small></div>
+        </a>
+        <nav aria-label="เมนูผู้ดูแล">
+            @foreach($sidebarMenu as $item)
+                @php
+                    $active = request()->routeIs(str_replace('.index', '.*', $item['route']))
+                        || ($item['route'] === 'dashboard' && request()->routeIs('admin.dashboard'));
+                @endphp
+                <a href="{{ route($item['route']) }}" @if($active) aria-current="page" @endif>
+                    <svg aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="{{ $item['icon'] }}"/>
                     </svg>
-                    <svg x-show="!sidebarOpen" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
+                    {{ $item['title'] }}
+                </a>
+            @endforeach
+        </nav>
+        <div class="identity">
+            <span>{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
+            <div><a href="{{ route('profile.edit') }}">{{ auth()->user()->name }} · บัญชีของฉัน</a>
+                <form method="post" action="{{ route('logout') }}">@csrf<button>ออกจากระบบ</button></form>
             </div>
-
-            {{-- Menu Items --}}
-            <nav class="flex-1 flex flex-col mt-2">
-                @foreach ($sidebarMenu as $item)
-                    @php $isActive = request()->routeIs(str_replace('.index', '.*', $item['route'])) || ($item['route'] === 'dashboard' && request()->routeIs('admin.dashboard')); @endphp
-                    <a aria-label="{{ $item['title'] }}" title="{{ $item['title'] }}" href="{{ route($item['route']) }}"
-                        class="flex items-center px-4 py-3 mx-2 my-1 rounded-lg transition-colors duration-200
-                          {{ $isActive ? 'sidebar-active' : 'sidebar-inactive' }}">
-                        <svg style="flex:none" class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="{{ $item['icon'] }}" />
-                        </svg>
-                        <span x-show="sidebarOpen" class="whitespace-nowrap">{{ $item['title'] }}</span>
-                    </a>
-                @endforeach
-            </nav>
-
-            {{-- User Info + Logout --}}
-            <div class="px-4 py-4 border-t border-gray-200 flex-shrink-0">
-                <div class="flex items-center mb-3">
-                    <img class="h-8 w-8 rounded-full object-cover mr-2"
-                        src="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name ?? 'U') }}&color=7F9CF5&background=EBF4FF"
-                        alt="{{ Auth::user()->name ?? 'User' }}">
-                    <div x-show="sidebarOpen" class="text-sm font-medium text-gray-700 truncate">
-                        {{ Auth::user()->name ?? 'User' }}</div>
-                </div>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit"
-                        class="w-full flex items-center justify-center px-4 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-100 hover:text-gray-800 transition">
-                        <i class="fas fa-sign-out-alt w-5 h-5 mr-2 text-gray-400"></i>
-                        <span x-show="sidebarOpen">ออกจากระบบ</span>
-                    </button>
-                </form>
-            </div>
-        </aside>
-
-        {{-- Main Content --}}
-        <main style="min-width:0" class="flex-1 overflow-y-auto p-6 md:p-10"> {{-- Add Padding here --}}
-            <div class="container mx-auto max-w-7xl"> {{-- Container for content --}}
-
-                {{-- Page Title & Add Button (If needed) --}}
-                <div class="mb-6 flex flex-wrap justify-between items-center gap-4">
-                    <h1 class="text-2xl font-semibold text-gray-800 leading-tight">
-                        {{ $attributes->get('title', $title ?? 'ระบบจัดการเว็บไซต์') }} {{-- Use $title prop --}}
-                    </h1>
-                    {{-- Display Add Button if provided --}}
-                    @isset($addButton)
-                        @if (is_array($addButton) && isset($addButton['href']) && isset($addButton['label']))
-                            <a href="{{ $addButton['href'] }}" class="flex-shrink-0">
-                                <x-primary-button>
-                                    <i class="fas fa-plus mr-2 -ml-1"></i>
-                                    {{ $addButton['label'] }}
-                                </x-primary-button>
-                            </a>
-                        @endif
-                    @endisset
-                </div>
-
-
-                {{-- Flash Messages --}}
-                @if (session('success'))
-                    <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)" x-transition
-                        class="mb-6 bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded-md shadow-sm flex justify-between items-center"
-                        role="alert">
-                        <span>{{ session('success') }}</span>
-                        <button @click="show = false" class="text-green-600 hover:text-green-800">&times;</button>
-                    </div>
+        </div>
+    </aside>
+    <main>
+        <div class="workspace">
+            <header class="page-heading">
+                <button class="open-nav" @click="drawer=true" aria-label="เปิดเมนู">☰</button>
+                <h1>{{ $attributes->get('title', 'ระบบจัดการเว็บไซต์') }}</h1>
+                <a href="{{ route('home') }}" target="_blank" rel="noopener">ดูเว็บไซต์ ↗</a>
+            </header>
+            @foreach(['success','error'] as $type)
+                @if(session($type))
+                    <div class="notice {{ $type }}" role="alert">{{ session($type) }}</div>
                 @endif
-                @if (session('error'))
-                    <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)" x-transition
-                        class="mb-6 bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-md shadow-sm flex justify-between items-center"
-                        role="alert">
-                        <span>{{ session('error') }}</span>
-                        <button @click="show = false" class="text-red-600 hover:text-red-800">&times;</button>
-                    </div>
-                @endif
-
-                {{-- Main Slot Content --}}
-                {{ $slot }}
-
-            </div>
-        </main>
-    </div>
-
-
-
-
+            @endforeach
+            @if($errors->any())
+                <div class="notice error" role="alert">{{ $errors->first() }}</div>
+            @endif
+            {{ $slot }}
+        </div>
+    </main>
     @stack('scripts')
 </body>
-
 </html>

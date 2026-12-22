@@ -55,7 +55,7 @@ class HomeController extends Controller
             ->latest()
             ->paginate(12);
 
-        return view('all-posts', compact('posts'));
+        return view('category-show', compact('posts'));
     }
 
     /**

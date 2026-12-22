@@ -42,11 +42,80 @@ class AdminManagementTest extends TestCase
         $this->get('/admin/menus')->assertOk()->assertSeeInOrder(['บริการ', 'ข่าวสาร']);
         $this->delete(route('admin.menus.destroy', $parent))->assertSessionHas('error');
         $this->assertModelExists($child);
-        $this->post('/admin/menus', ['name' => 'nested', 'url' => '#', 'order' => 1, 'parent_id' => $child->id])
+        $this->post('/admin/menus', ['name' => 'nested', 'url' => '/posts', 'order' => 1, 'parent_id' => $child->id])
             ->assertSessionHasNoErrors();
         $leaf = Menu::where('name', 'nested')->firstOrFail();
         $this->get('/admin/menus')->assertSee('nested');
+        $this->post('/admin/menus', ['name' => 'Empty group', 'url' => '#', 'parent_id' => $child->id])
+            ->assertSessionHasErrors('parent_id');
         $this->post('/admin/menus', ['name' => 'fourth', 'url' => '#', 'order' => 1, 'parent_id' => $leaf->id])
             ->assertSessionHasErrors('parent_id');
+    }
+
+    public function test_editor_places_a_menu_after_a_named_sibling_without_numbers(): void
+    {
+        $first = Menu::create(['name' => 'First', 'url' => '/', 'order' => 0]);
+        Menu::create(['name' => 'Last', 'url' => '/posts', 'order' => 0]);
+        $this->get('/admin/menus/create')->assertOk()->assertSee('ต่อจาก First');
+        $this->post('/admin/menus', ['name' => 'Middle', 'url' => '/posts', 'position' => (string) $first->id])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(['First', 'Middle', 'Last'], Menu::orderBy('order')->pluck('name')->all());
+        $this->get(route('admin.menus.edit', $first))->assertOk();
+        $this->put(route('admin.menus.update', $first), ['name' => 'Moved', 'url' => '/', 'position' => 'last'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(['Middle', 'Last', 'Moved'], Menu::orderBy('order')->pluck('name')->all());
+    }
+
+    public function test_menu_preview_inserts_a_draft_without_writing_it(): void
+    {
+        $parent = Menu::create(['name' => 'บริการ', 'url' => '#', 'order' => 1]);
+        Menu::create(['name' => 'ระบบอีเมล', 'url' => '/mail', 'order' => 1, 'parent_id' => $parent->id]);
+        $this->get(route('admin.menus.preview', ['parent' => $parent->id, 'position' => 'first']))
+            ->assertOk()->assertSeeInOrder(['บริการ', 'ชื่อเมนูใหม่', 'ระบบอีเมล']);
+        $this->assertDatabaseCount('menus', 2);
+        $this->post(route('admin.menus.store'), ['name' => 'นักเรียน', 'url' => '#'])
+            ->assertRedirect(route('admin.menus.create', ['parent_id' => Menu::where('name', 'นักเรียน')->firstOrFail()->id]));
+    }
+
+    public function test_admin_tables_sort_and_limit_results(): void
+    {
+        $type = Category::create(['name' => 'Events']);
+        foreach (range(1, 31) as $i) {
+            Post::create(['title' => sprintf('Story %02d', $i), 'content' => 'Body', 'category_id' => $type->id]);
+        }
+        $this->get('/admin/posts?sort=title&dir=asc&size=30')->assertOk()
+            ->assertViewHas('posts', fn ($posts) => $posts->count() === 30 && $posts->first()->title === 'Story 01');
+        $this->get('/admin/posts?sort=unknown&dir=bad&size=999')->assertOk()
+            ->assertViewHas('posts', fn ($posts) => $posts->count() === 15);
+        $this->get('/admin/categories?sort=posts_count&dir=desc')->assertOk()->assertSee('31 ข่าว');
+        $this->get('/admin/users?q=editor')->assertOk()->assertViewHas('users', fn ($users) => $users->total() === 1);
+    }
+
+    public function test_shared_pdf_is_removed_only_with_last_reference(): void
+    {
+        $type = Category::create(['name' => 'News']);
+        $original = public_path();
+        $temp = sys_get_temp_dir().'/mtc-test-'.bin2hex(random_bytes(10));
+        $path = 'posts/pdfs/shared.pdf';
+        mkdir($temp.'/storage/posts/pdfs', 0700, true);
+        file_put_contents($temp.'/storage/'.$path, 'test');
+        try {
+            app()->usePublicPath($temp);
+            $data = ['category_id' => $type->id, 'content' => 'Body', 'pdf_path' => $path];
+            $a = Post::create($data + ['title' => 'First']);
+            $b = Post::create($data + ['title' => 'Second']);
+            $this->delete(route('admin.posts.destroy', $a))->assertSessionHas('success');
+            $this->assertFileExists($temp.'/storage/'.$path);
+            $this->delete(route('admin.posts.bulkDestroy'), ['ids' => [$b->id]])->assertSessionHas('success');
+            $this->assertFileDoesNotExist($temp.'/storage/'.$path);
+        } finally {
+            app()->usePublicPath($original);
+            if (is_file($temp.'/storage/'.$path)) {
+                unlink($temp.'/storage/'.$path);
+            }
+            foreach (['/storage/posts/pdfs', '/storage/posts', '/storage', ''] as $folder) {
+                rmdir($temp.$folder);
+            }
+        }
     }
 }

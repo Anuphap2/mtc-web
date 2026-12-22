@@ -29,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
             // 3. เรียงตาม 'order'
             $public_menus = Menu::whereNull('parent_id')
                                 ->with('children.children') // <-- ดึงเมนูย่อยมาด้วย
-                                ->orderBy('order', 'asc')
+                                ->orderBy('order')->orderBy('id')
                                 ->get();
             
             $view->with('public_menus', $public_menus);

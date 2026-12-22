@@ -19,14 +19,14 @@ class PostController extends Controller
      * ========================================================= */
     public function index(Request $request)
     {
+        [$sort, $direction, $size] = AdminTable::options($request, ['created_at', 'title', 'is_featured'], 'desc');
         $categories = Category::orderBy('name')->pluck('name', 'id');
         $term = trim($request->string('q')->toString());
-        $posts = Post::select('id', 'title', 'category_id', 'image_path', 'is_featured', 'created_at')
+        $posts = Post::select('id', 'title', 'category_id', 'image_path', 'pdf_path', 'is_featured', 'created_at')
             ->when($term !== '', fn ($query) => $query->where('title', 'like', "%{$term}%"))
             ->when($request->integer('category'), fn ($query, $id) => $query->where('category_id', $id))
             ->when($request->filled('featured'), fn ($query) => $query->where('is_featured', $request->boolean('featured')))
-            ->latest()->orderByDesc('id')->paginate(15)->withQueryString();
-
+            ->orderBy($sort, $direction)->orderByDesc('id')->paginate($size)->withQueryString();
         return view('admin.posts.index', compact('posts', 'categories'));
     }
 
@@ -71,7 +71,9 @@ class PostController extends Controller
         $data['image_path'] = $this->handleFile($request, $post, 'image', 'posts/images');
         $data['pdf_path'] = $this->handleFile($request, $post, 'pdf', 'posts/pdfs', $request->boolean('remove_pdf'));
 
-        $post->update($data); // อัปเดตข้อมูลทั้งหมด
+        $oldFiles = [$post->image_path, $post->pdf_path];
+        $post->update($data);
+        $this->cleanUnusedFiles(array_diff($oldFiles, [$post->image_path, $post->pdf_path]));
 
         $this->clearCache(); // ล้าง Cache
 
@@ -84,9 +86,8 @@ class PostController extends Controller
     public function destroy(Post $post)
     {
         try {
-            $this->deleteFile($post->image_path);
-            $this->deleteFile($post->pdf_path);
             $post->delete();
+            $this->cleanUnusedFiles([$post->image_path, $post->pdf_path]);
 
             $this->clearCache(); // ล้าง Cache
 
@@ -100,17 +101,13 @@ class PostController extends Controller
     public function bulkDestroy(Request $request)
     {
         $request->validate([
-            'ids' => 'required|array|max:15|exists:posts,id',
+            'ids' => 'required|array|max:50|exists:posts,id',
             'ids.*' => 'integer|distinct',
         ]);
 
         $posts = Post::whereIn('id', $request->ids)->get(['image_path', 'pdf_path']);
-        foreach ($posts as $p) {
-            $this->deleteFile($p->image_path);
-            $this->deleteFile($p->pdf_path);
-        }
-
         $deletedCount = Post::whereIn('id', $request->ids)->delete();
+        $this->cleanUnusedFiles($posts->flatMap(fn ($post) => [$post->image_path, $post->pdf_path])->all());
         $this->clearCache(); // ล้าง Cache
 
         return redirect()->route('admin.posts.index')
@@ -141,8 +138,6 @@ class PostController extends Controller
 
         // 1. ถ้ามีไฟล์ใหม่อัปโหลด
         if ($request->hasFile($field)) {
-            // 1.1 ลบไฟล์เก่า (ถ้ามี)
-            $this->deleteFile($post?->{$key});
 
             $file = $request->file($field);
 
@@ -165,19 +160,35 @@ class PostController extends Controller
             }
 
             // 1.3 ถ้าเป็นไฟล์อื่น (เช่น pdf) ให้ย้ายไฟล์ปกติ
-            $fileName = time() . '_' . $file->getClientOriginalName();
+            $fileName = Str::uuid() . '.pdf';
             $file->move($destinationPath, $fileName);
             return "{$folder}/{$fileName}";
         }
 
         // 2. ถ้าสั่งลบไฟล์ (เช่น ติ๊ก 'ลบ PDF')
         if ($remove) {
-            $this->deleteFile($post?->{$key});
             return null;
         }
 
         // 3. ไม่มีการเปลี่ยนแปลง (ใช้ไฟล์เดิม)
         return $post?->{$key} ?? null;
+    }
+
+    private function cleanUnusedFiles(array $paths): void
+    {
+        $paths = array_unique(array_filter($paths));
+        if (!$paths) {
+            return;
+        }
+        $used = Post::whereIn('pdf_path', $paths)->orWhereIn('image_path', $paths)
+            ->get(['pdf_path', 'image_path'])
+            ->flatMap(fn ($post) => [$post->pdf_path, $post->image_path])->all();
+
+        foreach (array_diff($paths, $used) as $path) {
+            if (!str_contains($path, chr(92)) && preg_match('~^posts/(images|pdfs)/[^/]+$~u', $path)) {
+                $this->deleteFile($path);
+            }
+        }
     }
 
     private function deleteFile(?string $filePath): void

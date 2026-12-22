@@ -1,0 +1,20 @@
+.site-bar {display:flex;align-items:center;gap:12px;max-width:1480px;margin:auto;padding:0 clamp(12px,2vw,32px);height:80px}
+.site-bar > a {flex:none;white-space:nowrap}
+.site-links {display:flex;min-width:0;flex:1;justify-content:flex-end}
+.site-links > * {flex:none}
+.site-links > a,.site-links > div > button {white-space:nowrap;padding-inline:clamp(9px,1vw,16px)}
+.site-bar [hidden] {display:none!important}
+.site-more button {display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:14px;background:#edf6f3;color:#075d49}
+.site-drop,.site-panel {overflow-wrap:anywhere}
+.site-panel nav button > span {min-width:0;text-align:left}
+.site-panel nav button > svg {flex:none}
+.site-panel {overflow-y:auto;overscroll-behavior:contain}
+body:has(.site-head.panel-open) {overflow:hidden}
+@media(max-width:760px){
+    .site-bar {height:68px;justify-content:space-between}
+    .site-links,.site-more span {display:none}
+    .site-bar .site-more {display:block!important}
+    .site-bar > a {flex:1;min-width:0;white-space:normal}
+    .site-bar > a span {font-size:clamp(14px,4.5vw,18px)}
+    .site-bar > a img {height:44px}
+}

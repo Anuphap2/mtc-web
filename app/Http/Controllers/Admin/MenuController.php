@@ -4,6 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Menu;
+use App\Models\Post;
+use App\Models\Category;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -13,7 +17,7 @@ class MenuController extends Controller
     {
         $menus = Menu::with('children.children')
             ->whereNull('parent_id')
-            ->orderBy('order', 'asc')
+            ->orderBy('order')->orderBy('id')
             ->get();
 
         return view('admin.menus.index', compact('menus'));
@@ -21,30 +25,79 @@ class MenuController extends Controller
 
     public function create()
     {
-        return view('admin.menus.create', [
-            'parentMenus' => $this->getParentMenus()
+        return $this->form(new Menu());
+    }
+
+    private function form(Menu $menu)
+    {
+        return view('admin.menus.form', [
+            'menu' => $menu,
+            'parentMenus' => $this->getParentMenus($menu->id),
+            'positions' => Menu::orderBy('order')->orderBy('id')->get(['id', 'name', 'parent_id']),
+            'categories' => Category::orderBy('name')->pluck('name', 'id'),
+            'posts' => Post::latest()->pluck('title', 'id'),
         ]);
+    }
+
+    public function preview(Request $request)
+    {
+        $items = Menu::orderBy('order')->orderBy('id')->get(['id', 'name', 'url', 'parent_id']);
+        $editing = $items->firstWhere('id', $request->integer('editing'));
+        $parent = $request->integer('parent') ?: null;
+        $draft = new Menu(['name' => 'ชื่อเมนูใหม่', 'url' => $request->boolean('group') ? '#' : '/']);
+        $draft->id = -1;
+        $draft->parent_id = $parent;
+        $position = $request->input('position');
+        $list = $items->toBase()->reject(fn ($item) => $item === $editing)->values();
+        $index = $list->count();
+        if ($position === 'first') {
+            $index = 0;
+        } elseif ($position === 'keep' && $editing && $editing->parent_id === $parent) {
+            $index = $items->search($editing);
+        } elseif (is_numeric($position)) {
+            $after = $list->search(fn ($item) => $item->id === (int) $position);
+            if ($after !== false) {
+                $index = $after + 1;
+            }
+        }
+        $list->splice($index, 0, [$draft]);
+        foreach ($list as $item) {
+            if ($editing && $item->parent_id === $editing->id) {
+                $item->parent_id = -1;
+            }
+        }
+        $groups = $list->groupBy('parent_id');
+        foreach ($list as $item) {
+            $item->setRelation('children', $groups->get($item->id, collect()));
+        }
+        if ($draft->url === '#' && $draft->children->isEmpty()) {
+            $example = new Menu(['name' => 'ตัวอย่างรายการด้านใน', 'url' => '#']);
+            $example->setRelation('children', collect());
+            $draft->setRelation('children', collect([$example]));
+        }
+
+        return view('admin.menus.preview', ['public_menus' => $groups->get('', collect())]);
     }
 
     public function store(Request $request)
     {
-        $data = $this->validateMenu($request);
-        Menu::create($data);
+        $menu = new Menu();
+        $this->saveMenu($request, $menu);
+        if ($menu->url === '#') {
+            return redirect()->route('admin.menus.create', ['parent_id' => $menu->id])
+                ->with('success', 'สร้างปุ่ม “'.$menu->name.'” แล้ว เลือกหน้าแรกที่ต้องการใส่ไว้ข้างใน');
+        }
         return redirect()->route('admin.menus.index')->with('success', 'สร้างเมนูสำเร็จ');
     }
 
     public function edit(Menu $menu)
     {
-        return view('admin.menus.edit', [
-            'menu' => $menu,
-            'parentMenus' => $this->getParentMenus($menu->id)
-        ]);
+        return $this->form($menu);
     }
 
     public function update(Request $request, Menu $menu)
     {
-        $data = $this->validateMenu($request, $menu->id);
-        $menu->update($data);
+        $this->saveMenu($request, $menu);
         return redirect()->route('admin.menus.index')->with('success', 'อัปเดตเมนูสำเร็จ');
     }
 
@@ -57,18 +110,54 @@ class MenuController extends Controller
         return redirect()->route('admin.menus.index')->with('success', 'ลบเมนูสำเร็จ');
     }
 
-    private function validateMenu(Request $request, int $ignoreId = null): array
+    private function saveMenu(Request $request, Menu $menu): void
     {
-        return $request->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:255',
-            'url' => 'required|string|max:255',
-            'order' => 'required|integer',
-            'parent_id' => array_filter([
-                'nullable',
-                'integer',
-                Rule::in($this->getParentMenus($ignoreId)->pluck('id'))
-            ]),
+            'url' => ['required', 'string', 'max:255', 'not_regex:~^(?!https?://)[a-z][a-z0-9+.\\-]*:~i'],
+            'parent_id' => ['nullable', 'integer', Rule::in($this->getParentMenus($menu->id)->pluck('id'))],
+            'position' => ['nullable', 'string', 'regex:/^(keep|first|last|[0-9]+)$/'],
+        ], [
+            'name.required' => 'กรุณาใส่ชื่อเมนู',
+            'url.required' => 'กรุณาเลือกหน้าปลายทางหรือใส่ลิงก์',
+            'url.not_regex' => 'กรุณาใช้ลิงก์ที่ขึ้นต้นด้วย https:// หรือ /',
+            'parent_id.in' => 'กรุณาเลือกเมนูหลักใหม่',
         ]);
+        $parent = $data['parent_id'] ?? null;
+        if ($data['url'] === '#' && $parent && Menu::whereKey($parent)->whereNotNull('parent_id')->exists()) {
+            throw ValidationException::withMessages(['parent_id' => 'เมนูระดับสุดท้ายต้องมีหน้าปลายทาง']);
+        }
+        $position = $data['position'] ?? 'keep';
+        unset($data['position']);
+
+        DB::transaction(function () use ($menu, $data, $parent, $position) {
+            $sameGroup = $menu->exists && (string) $menu->parent_id === (string) $parent;
+            $menu->fill($data);
+            $menu->parent_id = $parent;
+            if ($position === 'keep' && $sameGroup) {
+                $menu->save();
+                return;
+            }
+
+            $siblings = Menu::where('parent_id', $parent)
+                ->when($menu->exists, fn ($query) => $query->whereKeyNot($menu->id))
+                ->orderBy('order')->orderBy('id')->lockForUpdate()->get();
+            $index = $position === 'first' ? 0 : $siblings->count();
+            if (is_numeric($position)) {
+                $after = $siblings->search(fn ($item) => $item->id === (int) $position);
+                if ($after === false) {
+                    throw ValidationException::withMessages(['position' => 'เลือกตำแหน่งอีกครั้ง เมนูนี้ถูกย้ายหรือลบแล้ว']);
+                }
+                $index = $after + 1;
+            }
+            $siblings->splice($index, 0, [$menu]);
+            foreach ($siblings as $i => $item) {
+                $item->order = $i + 1;
+                if ($item->isDirty()) {
+                    $item->save();
+                }
+            }
+        });
     }
 
     private function getParentMenus(int $excludeId = null)

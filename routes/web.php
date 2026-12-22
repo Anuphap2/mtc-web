@@ -58,9 +58,13 @@ Route::middleware(['auth', /* 'admin' */])->prefix('admin')->name('admin.')->gro
     Route::resource('categories', Admin\CategoryController::class);
     Route::delete('posts/bulk-destroy', [Admin\PostController::class, 'bulkDestroy'])->name('posts.bulkDestroy');
     Route::resource('posts', Admin\PostController::class);
+    Route::get('menu-preview', [Admin\MenuController::class, 'preview'])->name('menus.preview');
     Route::resource('menus', Admin\MenuController::class);
     Route::resource('users', Admin\UserController::class); // Assuming you have this
 
+
+    Route::get('popup', [Admin\PopupController::class, 'edit'])->name('popup.edit');
+    Route::put('popup', [Admin\PopupController::class, 'update'])->name('popup.update');
 
     Route::get('/director/edit', [DirectorMessageController::class, 'edit'])->name('director.edit');
     Route::put('/director/update', [DirectorMessageController::class, 'update'])->name('director.update');

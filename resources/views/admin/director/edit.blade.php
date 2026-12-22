@@ -1,38 +1,15 @@
-<x-admin-layout title="แก้ไขข้อมูลผู้อำนวยการ">
-
-
-    <form action="{{ route('admin.director.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
+<x-admin-layout title="สารจากผู้อำนวยการ">
+    <form class="desk entry" action="{{ route('admin.director.update') }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
-
-        <div>
-            <label class="block font-semibold">ชื่อ</label>
-            <input type="text" name="name" value="{{ old('name', $director->name ?? '') }}"
-                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
+        <h2>ข้อมูลบนหน้าแรก</h2>
+        <div class="portrait">
+            <img id="portrait" alt="รูปผู้อำนวยการ" src="{{ !empty($director->image) ? asset('storage/'.$director->image) : asset('images/images.jpg') }}">
+            <label>เปลี่ยนรูปภาพ<input type="file" name="image" data-photo="portrait" accept="image/*"><small>รูปภาพขนาดไม่เกิน 2 MB</small></label>
         </div>
-
-        <div>
-            <label class="block font-semibold">ตำแหน่ง</label>
-            <input type="text" name="position" value="{{ old('position', $director->position ?? '') }}"
-                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
-        </div>
-
-        <div>
-            <label class="block font-semibold">ข้อความต้อนรับ</label>
-            <textarea name="message" rows="4" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm">{{ old('message', $director->message ?? '') }}</textarea>
-        </div>
-
-        <div>
-            <label class="block font-semibold">รูปภาพ</label>
-            @if (!empty($director->image))
-                <img src="{{ asset('storage/' . $director->image) }}" class="w-40 h-40 rounded-full mb-3 object-cover">
-            @endif
-            <input type="file" name="image" accept="image/*"
-                class="mt-1 block w-full border-gray-300 rounded-md shadow-sm" />
-        </div>
-
-        <button type="submit" class="px-6 py-2 bg-tech-green text-white rounded-lg hover:bg-tech-green-dark">
-            บันทึก
-        </button>
+        <label>ชื่อและนามสกุล<input name="name" required maxlength="255" value="{{ old('name', $director->name ?? '') }}"></label>
+        <label>ตำแหน่ง<input name="position" maxlength="255" value="{{ old('position', $director->position ?? '') }}"></label>
+        <label>ข้อความต้อนรับ<textarea name="message" rows="6">{{ old('message', $director->message ?? '') }}</textarea></label>
+        <div class="save"><a href="{{ route('admin.dashboard') }}">ยกเลิก</a><button class="primary">บันทึกการเปลี่ยนแปลง</button></div>
     </form>
 </x-admin-layout>

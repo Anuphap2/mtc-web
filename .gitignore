@@ -3,6 +3,16 @@
 .env
 .env.backup
 .env.production
+.env.*
+!.env.example
+*.sql
+*.sql.gz
+*.sqlite*
+*.zip
+*.bak
+*.pfx
+*.pem
+/public/.user.ini
 .phpactor.json
 .phpunit.result.cache
 /.fleet

@@ -12,12 +12,13 @@ class CategoryController extends Controller
     /**
      * แสดงรายการ Category
      */
-    public function index()
+    public function index(Request $request)
     {
-        $term = trim(request()->string('q')->toString());
+        [$sort, $direction, $size] = AdminTable::options($request, ['name', 'posts_count'], 'asc');
+        $term = trim($request->string('q')->toString());
         $categories = Category::withCount('posts')
             ->when($term !== '', fn ($query) => $query->where('name', 'like', "%{$term}%"))
-            ->orderBy('name')->paginate(15)->withQueryString();
+            ->orderBy($sort, $direction)->orderByDesc('id')->paginate($size)->withQueryString();
         return view('admin.categories.index', compact('categories'));
     }
 
