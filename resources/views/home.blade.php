@@ -1,5 +1,47 @@
 <x-public-layout>
 
+	<!-- Modal สำหรับ สมเด็จพระเจ้าลูกเธอ เจ้าฟ้าพัชรกิตติยาภาฯ -->
+	<x-modal name="princess-bajrakitiyabha-modal" :show="true" maxWidth="2xl">
+		<div class="relative p-10 text-center bg-white border-4 border-double border-gray-300">
+
+			{{-- 1. รูปพระบรมฉายาลักษณ์/พระรูป (สามารถเปิด-ปิด Filter Grayscale ได้ตามความเหมาะสม) --}}
+			<div class="mb-6">
+				<!-- หมายเหตุ: แนะนำให้เปลี่ยน URL รูปภาพเป็นรูปพระรูปของพระองค์ท่านที่ต้องการใช้งาน -->
+				<img src="https://hilight.kapook.com/img_cms2/user/natthida_p/2019/2019_10/Thairoyalfamily1.jpg"
+					alt="สมเด็จพระเจ้าลูกเธอ เจ้าฟ้าพัชรกิตติยาภา นเรนทิราเทพยวดี กรมหลวงราชสาริณีสิริพัชร มหาวัชรราชธิดา"
+					class="mx-auto max-h-[450px] w-auto shadow-md grayscale">
+			</div>
+
+			{{-- 2. ข้อความแสดงความจงรักภักดี / ถวายพระพร หรือ น้อมรำลึก --}}
+			<div class="space-y-6">
+				<!-- ข้อความหัวข้อหลัก -->
+				<h2 class="text-2xl font-bold text-gray-800">น้อมรำลึกในพระมหากรุณาธิคุณอันหาที่สุดมิได้</h2>
+
+				<!-- ข้อความรายละเอียด -->
+				<div class="text-lg text-gray-700 leading-relaxed italic">
+					<p>ข้าพระพุทธเจ้า คณะผู้บริหาร ครู บุคลากร และนักเรียน นักศึกษา</p>
+                    <p class="font-bold text-gray-900">วิทยาลัยเทคนิคแม่สอด</p>
+                    <p>ขอน้อมเกล้าน้อมกระหม่อมรำลึกในพระมหากรุณาธิคุณ</p>
+					 <p>สมเด็จพระเจ้าลูกเธอ เจ้าฟ้ากรมหลวงราชสาริณีสิริพัชรฯ</p>
+				</div>
+
+				<!-- ข้อความลงท้าย -->
+				<p class="text-md text-gray-500">สถิตในดวงใจตราบนิจนิรันดร์</p>
+			</div>
+
+			{{-- 3. ปุ่มเข้าสู่เว็บไซต์ --}}
+			<div class="mt-8 border-t border-gray-100 pt-6">
+				<button @click="$dispatch('close')"
+					class="px-12 py-4 bg-gradient-to-b from-gray-700 to-gray-900 text-gray-100 font-serif border-b-4 border-gray-950 rounded shadow-[0_10px_20px_rgba(0,0,0,0.3)] hover:brightness-110 hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-0 transition-all duration-150">
+					<span class="tracking-widest">เข้าสู่เว็บไซต์</span>
+				</button>
+			</div>
+
+		</div>
+	</x-modal>
+
+
+
     {{-- 1. HERO SLIDER --}}
     <x-home.hero-slider :featuredPosts="$featuredPosts" />
 
