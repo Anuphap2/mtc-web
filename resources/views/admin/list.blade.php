@@ -115,13 +115,17 @@
             <span>{{ $records->firstItem() ?? 0 }}–{{ $records->lastItem() ?? 0 }} จาก {{ $records->total() }}</span>
             @if($records->lastPage()>1)
                 @if(!$records->onFirstPage())<a data-fetch href="{{ $records->previousPageUrl() }}">ก่อนหน้า</a>@endif
-                @for($i=1;$i<=$records->lastPage();$i++)
-                    @if($i===1 || $i===$records->lastPage() || abs($records->currentPage()-$i)<=1)
-                        <a data-fetch href="{{ $records->url($i) }}" @if($i===$records->currentPage()) aria-current="page" @endif>{{ $i }}</a>
-                    @elseif(abs($records->currentPage()-$i)===2)
-                        <span>…</span>
-                    @endif
-                @endfor
+                @php
+                    $last = $records->lastPage();
+                    $current = min($last, $records->currentPage());
+                    $pages = array_unique([1, max(1, $current - 1), $current, min($last, $current + 1), $last]);
+                    $previous = 0;
+                @endphp
+                @foreach($pages as $i)
+                    @if($i > $previous + 1)<span>…</span>@endif
+                    <a data-fetch href="{{ $records->url($i) }}" @if($i===$records->currentPage()) aria-current="page" @endif>{{ $i }}</a>
+                    @php $previous = $i; @endphp
+                @endforeach
                 @if($records->hasMorePages())<a data-fetch href="{{ $records->nextPageUrl() }}">ถัดไป</a>@endif
             @endif
         </nav>

@@ -15,10 +15,7 @@ class MenuController extends Controller
 {
     public function index()
     {
-        $menus = Menu::with('children.children')
-            ->whereNull('parent_id')
-            ->orderBy('order')->orderBy('id')
-            ->get();
+        $menus = Menu::navigationTree();
 
         return view('admin.menus.index', compact('menus'));
     }
@@ -30,12 +27,32 @@ class MenuController extends Controller
 
     private function form(Menu $menu)
     {
+        $path = old('url', $menu->url ?? '');
+        $selected = is_string($path) && preg_match('~^/post/([0-9]+)$~', $path, $matches)
+            ? Post::whereKey($matches[1])->value('title')
+            : null;
+
         return view('admin.menus.form', [
             'menu' => $menu,
             'parentMenus' => $this->getParentMenus($menu->id),
             'positions' => Menu::orderBy('order')->orderBy('id')->get(['id', 'name', 'parent_id']),
             'categories' => Category::orderBy('name')->pluck('name', 'id'),
-            'posts' => Post::latest()->pluck('title', 'id'),
+            'selectedTitle' => $selected,
+        ]);
+    }
+
+    public function postOptions(Request $request)
+    {
+        $request->validate(['q' => 'nullable|string|max:255', 'cursor' => 'nullable|string|max:512']);
+        $term = trim($request->string('q')->toString());
+        $posts = Post::query()
+            ->when($term !== '', fn ($query) => $query->where('title', 'like', "%{$term}%"))
+            ->orderByDesc('id')->cursorPaginate(20, ['id', 'title']);
+
+        return response()->json([
+            'items' => $posts->items(),
+            'next' => $posts->nextCursor()?->encode(),
+            'previous' => $posts->previousCursor()?->encode(),
         ]);
     }
 

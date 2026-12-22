@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Support\HomeNews;
 use App\Models\Post;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\View\View;
@@ -20,27 +21,7 @@ class HomeController extends Controller
      */
     public function index(): View
     {
-
-        // ✅ ข่าวเด่น (5 ข่าวล่าสุด)
-        $featuredPosts = Post::select('id', 'title', 'image_path', 'category_id', 'created_at')
-            ->with('category:id,name')
-            ->where('is_featured', true)
-            ->latest()
-            ->take(5)
-            ->get();
-
-        // ✅ ดึงหมวดหมู่ที่มีข่าว และโหลดข่าวล่าสุดของแต่ละหมวด (3 ข่าว)
-        $categoriesWithPosts = Category::whereHas('posts')
-            ->with([
-                'posts' => fn($q) => $q
-                    ->select('id', 'title', 'image_path', 'category_id', 'created_at')
-                    ->latest()
-                    ->take(3)
-            ])
-            ->orderBy('name')
-            ->get();
-
-        return view('home', compact('featuredPosts', 'categoriesWithPosts'));
+        return view('home', HomeNews::content(HomeNews::read()));
     }
 
     /**
@@ -51,7 +32,6 @@ class HomeController extends Controller
     public function allPosts(): View
     {
         $posts = Post::select('id', 'title', 'image_path', 'created_at', 'category_id')
-            ->with('category:id,name')
             ->latest()
             ->paginate(12);
 
@@ -72,13 +52,13 @@ class HomeController extends Controller
         // 2. ดึง "ประกาศวิทยาลัยเทคนิคแม่สอด" 3 อันล่าสุด
         $announcements = Post::whereHas('category', function ($q) {
             $q->where('name', 'ประกาศวิทยาลัยเทคนิคแม่สอด');
-        })->where('id', '!=', $id)->latest()->take(3)->get();
+        })->where('id', '!=', $id)->latest()->take(3)->get(['id', 'title', 'image_path', 'created_at']);
 
         // 3. ดึง "กิจกรรมและประชาสัมพันธ์" 3 อันล่าสุด 
         // และส่งไปในชื่อ $relatedPosts เพื่อให้หน้า Blade เดิมทำงานได้ทันที
         $relatedPosts = Post::whereHas('category', function ($q) {
             $q->where('name', 'กิจกรรมและประชาสัมพันธ์');
-        })->where('id', '!=', $id)->latest()->take(3)->get();
+        })->where('id', '!=', $id)->latest()->take(3)->get(['id', 'title', 'image_path', 'created_at']);
 
         // เปลี่ยนจาก posts.show เป็น post-show ตามไฟล์ที่คุณมีจริง
         return view('post-show', compact('post', 'announcements', 'relatedPosts'));
@@ -92,7 +72,6 @@ class HomeController extends Controller
     {
         $posts = $category->posts()
             ->select('id', 'title', 'image_path', 'created_at', 'category_id')
-            ->with('category:id,name')
             ->latest()
             ->paginate(9);
 

@@ -77,7 +77,7 @@
 
                     {{-- Name --}}
                     <h3
-                        class="font-semibold text-lg text-tech-slate-dark transition-colors group-hover:text-tech-green flex items-center justify-center font-['Sarabun']">
+                        class="font-semibold text-lg text-tech-slate-dark transition-colors group-hover:text-tech-green flex items-center justify-center">
                         {{ $service['name'] }}
                         {{-- ลูกศรที่จะโผล่ออกมาตอนเอาเมาส์วาง --}}
                         <svg class="w-4 h-4 ml-2 opacity-0 transform -translate-x-2

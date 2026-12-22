@@ -19,8 +19,8 @@
         <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
     @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="{{ asset('admin.css') }}">
-    <script defer src="{{ asset('admin.js') }}"></script>
+    <link rel="stylesheet" href="{{ asset('admin.css') }}?v=home-2">
+    <script defer src="{{ asset('admin.js') }}?v=home-2"></script>
     @stack('styles')
 </head>
 <body class="console" x-data="{ drawer:false }" @keydown.escape.window="drawer=false">
@@ -48,6 +48,11 @@
                 'route' => 'admin.posts.index',
                 'icon' =>
                     'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h7l2 2h5a2 2 0 012 2v10a2 2 0 01-2 2zM15 11a3 3 0 11-6 0 3 3 0 016 0z',
+            ],
+            [
+                'title' => 'จัดหน้าแรก',
+                'route' => 'admin.home-news.edit',
+                'icon' => 'M3 4h18v16H3zM3 11h18M14 11v9',
             ],
             [
                 'title' => 'ป๊อปอัปหน้าแรก',

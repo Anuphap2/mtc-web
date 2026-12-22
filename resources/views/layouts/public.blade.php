@@ -27,20 +27,9 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
-
-    {{-- Swiper --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-
     <style>
         body {
             font-family: 'Kanit', 'Figtree', sans-serif;
-        }
-
-        /* [ปรับปรุง] เพิ่มสไตล์สำหรับ .swiper-pagination ที่ใช้งานบ่อย */
-        .swiper-pagination-bullet-active {
-            background-color: #00A96E !important;
-            /* สี tech-green */
         }
     </style>
 
@@ -158,8 +147,6 @@
     </div>
 
 
-    {{-- Swiper JS --}}
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
     @stack('scripts')
 </body>
 

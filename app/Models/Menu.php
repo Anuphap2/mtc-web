@@ -33,6 +33,17 @@ class Menu extends Model
         return $this->hasMany(Menu::class, 'parent_id')->orderBy('order')->orderBy('id');
     }
 
+    public static function navigationTree()
+    {
+        $menus = self::orderBy('order')->orderBy('id')->get(['id', 'parent_id', 'name', 'url', 'order']);
+        $groups = $menus->groupBy('parent_id');
+        foreach ($menus as $menu) {
+            $menu->setRelation('children', $groups->get($menu->id) ?? new \Illuminate\Database\Eloquent\Collection());
+        }
+
+        return $groups->get('') ?? new \Illuminate\Database\Eloquent\Collection();
+    }
+
     public function actionButtons(): string
     {
         $editUrl = route('admin.menus.edit', $this->id);

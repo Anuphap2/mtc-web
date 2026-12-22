@@ -7,7 +7,7 @@
         $pages["/category/$id"] = "ประเภทข่าว · $name";
     }
     $kind = isset($pages[$value]) ? 'page' : ($value === '#' ? 'group' : ($value === '' ? 'page' : 'link'));
-    if (preg_match('~^/post/(\d+)$~', $value, $match) && isset($posts[$match[1]])) {
+    if ($selectedTitle !== null) {
         $kind = 'post';
     }
     $initial = [
@@ -20,7 +20,7 @@
         'link' => $kind === 'link' ? $value : '',
         'page' => $kind === 'page' ? $value : '',
         'post' => $kind === 'post' ? $value : '',
-        'search' => '',
+        'postLabel' => Str::limit($selectedTitle ?? '', 36, '…'),
         'phone' => false,
         'expanded' => false,
         'nested' => $parentMenus->whereNotNull('parent_id')->pluck('id')->map(fn ($id) => (string) $id)->values(),
@@ -29,8 +29,8 @@
 <x-admin-layout :title="$editing ? 'แก้ไขเมนู' : 'เพิ่มเมนู'">
     <form class="desk menu-editor" method="post" x-data="@js($initial)"
           x-effect="
-            const path = kind === 'page' ? page : kind === 'post' ? post : '';
-            suggestion = path ? Array.from($el.querySelectorAll('option[data-label]')).find(option => option.value === path)?.dataset.label || '' : '';
+            suggestion = kind === 'post' ? postLabel :
+                (kind === 'page' && page ? $refs.pages.selectedOptions[0]?.dataset.label || '' : '');
             if (!custom) name = suggestion;
           "
           action="{{ $editing ? route('admin.menus.update', $menu) : route('admin.menus.store') }}">
@@ -48,22 +48,27 @@
                     <label @if($key === 'group') x-show="!nested.includes(parent) || kind === 'group'" @endif><input type="radio" name="kind" x-model="kind" value="{{ $key }}"> {{ $label }}</label>
                 @endforeach
             </div>
-            <select aria-label="เลือกหน้าในเว็บไซต์" x-show="kind === 'page'" x-model="page" name="url" :disabled="kind !== 'page'" required>
+            <select x-ref="pages" aria-label="เลือกหน้าในเว็บไซต์" x-show="kind === 'page'" x-model="page" name="url" :disabled="kind !== 'page'" required>
                 <option value="">เลือกหน้าหรือประเภทข่าว</option>
                 @foreach($pages as $path=>$label)
                     <option value="{{ $path }}" data-label="{{ Str::after($label, 'ประเภทข่าว · ') }}">{{ $label }}</option>
                 @endforeach
             </select>
-            <div x-show="kind === 'post'" x-cloak>
-                <input type="search" aria-label="ค้นหาข่าว" placeholder="พิมพ์คำในหัวข้อข่าวเพื่อกรองรายการ" x-model.debounce.200ms="search"
-                       @input="post = ''" @keydown.enter.prevent>
-                <select name="url" aria-label="เลือกข่าว" x-model="post" :disabled="kind !== 'post'" required>
+            <div x-show="kind === 'post'" x-cloak data-post-picker="{{ route('admin.menus.post-options', [], false) }}">
+                <input type="search" aria-label="ค้นหาข่าว" maxlength="255" placeholder="ค้นหาจากหัวข้อข่าว" @keydown.enter.prevent>
+                <select name="url" aria-label="เลือกข่าว" x-model="post" disabled :disabled="kind !== 'post'" required
+                        @change="postLabel = $el.selectedOptions[0]?.dataset.label || ''">
                     <option value="">เลือกข่าวที่ต้องการเปิด</option>
-                    @foreach($posts as $id=>$title)
-                        <option value="/post/{{ $id }}" data-label="{{ Str::limit($title, 36, '…') }}" :disabled="!$el.textContent.toLowerCase().includes(search.trim().toLowerCase())"
-                            x-show="$el.textContent.toLowerCase().includes(search.trim().toLowerCase())">{{ $title }}</option>
-                    @endforeach
+                    @if($selectedTitle !== null)
+                        <option value="{{ $value }}" data-label="{{ $initial['postLabel'] }}">{{ $selectedTitle }}</option>
+                    @endif
                 </select>
+                <div class="bar">
+                    <button type="button" data-previous hidden>‹ ก่อนหน้า</button>
+                    <small role="status"></small>
+                    <button type="button" data-next hidden>ถัดไป ›</button>
+                    <button type="button" data-retry hidden>ลองใหม่</button>
+                </div>
             </div>
             <div x-show="kind === 'link'" x-cloak>
                 <input name="url" aria-label="ลิงก์ปลายทาง" x-model="link" :disabled="kind !== 'link'" required maxlength="255" placeholder="https://...">

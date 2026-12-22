@@ -22,19 +22,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('layouts.public', function ($view) {
-            // --- แก้ไข Logic ตรงนี้ ---
-            
-            // 1. ดึงเฉพาะเมนูหลัก (parent_id เป็น NULL)
-            // 2. ใช้ with('children') เพื่อดึงเมนูย่อยมาพร้อมกัน (Eager Loading)
-            // 3. เรียงตาม 'order'
-            $public_menus = Menu::whereNull('parent_id')
-                                ->with('children.children') // <-- ดึงเมนูย่อยมาด้วย
-                                ->orderBy('order')->orderBy('id')
-                                ->get();
-            
-            $view->with('public_menus', $public_menus);
-
-            // --- จบส่วนแก้ไข ---
+            $view->with('public_menus', Menu::navigationTree());
         });
     }
 }

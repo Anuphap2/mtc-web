@@ -1,9 +1,11 @@
 <x-public-layout>
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('home-extras.css') }}">
+        <link rel="stylesheet" href="{{ asset('home-extras.css') }}?v=home-2">
     @endpush
 
-    @if($popup = \App\Support\HomePopup::visible())
+    @if(!empty($previewNews))
+        <div class="bg-tech-slate-dark text-white text-center py-3">ตัวอย่างหน้าแรก · ยังไม่ได้บันทึก</div>
+    @elseif($popup = \App\Support\HomePopup::visible())
         <dialog class="announcement" aria-label="ประกาศจากวิทยาลัย" x-data="{ ...@js($popup) }"
                 x-init="$el.showModal()" @click.self="$el.close()">
             @include('components.popup-card')
@@ -11,21 +13,21 @@
     @endif
 
     {{-- 1. HERO SLIDER --}}
-    <x-home.hero-slider :featuredPosts="$featuredPosts" />
+    <x-home.hero-slider :welcome="$welcome" :featuredPosts="$featuredPosts" />
 
     {{-- 2. DIRECTOR'S WELCOME --}}
     <x-home.director-welcome />
 
     {{-- 3. POSTS BY CATEGORY --}}
-    <x-home.category-posts :categoriesWithPosts="$categoriesWithPosts" />
+    <x-home.category-posts :mainCategories="$mainCategories" :sidebarCategories="$sidebarCategories" />
 
-    <x-home.social :activities="$categoriesWithPosts->firstWhere('id', 1)?->posts ?? collect()" />
+    <x-home.social :activities="$activities" />
 
     {{-- 4. E-SERVICE LINKS --}}
     <x-home.eservice-links />
 
     {{-- 5. DEPARTMENTS --}}
-    <x-home.departments />
+    <x-home.departments :departments="$departments" :expanded="!empty($previewNews)" />
 
     {{-- 6. CTA APPLY --}}
     <x-home.cta-apply />
@@ -39,11 +41,7 @@
             </div>
 
             <div class="relative aspect-video rounded-2xl overflow-hidden shadow-2xl border-4 border-gray-100 group">
-                <iframe class="absolute inset-0 w-full h-full"
-                    src="https://www.youtube.com/embed/odsuzMewbFM?si=wkc1Xel_GeTFoEDh" title="MTC Video"
-                    frameborder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen></iframe>
+                <x-home.video id="odsuzMewbFM" />
             </div>
             <p class="mt-6 text-center text-gray-500 text-lg font-medium italic">
                 "วิดีโอประชาสัมพันธ์วิทยาลัยเทคนิคแม่สอด"
@@ -57,18 +55,17 @@
                 <div>
                     <h2 class="text-3xl font-bold text-gray-800">MTC Start up <span
                             class="text-red-600">FC.D.I.Y.</span></h2>
-                    <p class="text-gray-500 mt-2 text-lg font-['Sarabun']">
+                    <p class="text-gray-500 mt-2 text-lg">
                         คลังวิดีโอความรู้และการสอนจากคุณครูผู้เชี่ยวชาญ</p>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 font-['Sarabun']">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
 
                 <div
                     class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100">
                     <div class="aspect-video bg-black">
-                        <iframe class="w-full h-full" src="https://www.youtube.com/embed/la3WI307sko" frameborder="0"
-                            allowfullscreen></iframe>
+                        <x-home.video id="la3WI307sko" />
                     </div>
                     <div class="p-5">
                         <span
@@ -89,8 +86,7 @@
                 <div
                     class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100">
                     <div class="aspect-video bg-black">
-                        <iframe class="w-full h-full" src="https://www.youtube.com/embed/dbrfNBhhWvE" frameborder="0"
-                            allowfullscreen></iframe>
+                        <x-home.video id="dbrfNBhhWvE" />
                     </div>
                     <div class="p-5">
                         <span
@@ -111,8 +107,7 @@
                 <div
                     class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100">
                     <div class="aspect-video bg-black">
-                        <iframe class="w-full h-full" src="https://www.youtube.com/embed/v_5YslnpIwE" frameborder="0"
-                            allowfullscreen></iframe>
+                        <x-home.video id="v_5YslnpIwE" />
                     </div>
                     <div class="p-5">
                         <span

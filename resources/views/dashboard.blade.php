@@ -35,6 +35,7 @@
             <h2>งานที่ทำบ่อย</h2>
             <a href="{{ route('admin.menus.create') }}">เพิ่มเมนูบนเว็บไซต์</a>
             <a href="{{ route('admin.categories.create') }}">เพิ่มประเภทข่าว</a>
+            <a href="{{ route('admin.home-news.edit') }}">จัดแบนเนอร์ ข่าว และสาขาวิชา</a>
             <a href="{{ route('admin.popup.edit') }}">เปลี่ยนป๊อปอัปหน้าแรก</a>
             <a href="{{ route('admin.director.edit') }}">แก้ไขสารจากผู้อำนวยการ</a>
             <a href="{{ route('admin.users.create') }}">เพิ่มผู้ใช้งาน</a>

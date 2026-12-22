@@ -1,40 +1,20 @@
-@props(['categoriesWithPosts'])
+@props(['mainCategories', 'sidebarCategories'])
 
 @php
-    /**
-     * 1. ตั้งค่าลำดับหมวดหมู่
-     */
-    $mainOrder = [5, 1];
-    $sidebarOrder = [4]; // ITA
-
-    $sortByOrder = function ($collection, $order) {
-        return $collection->sortBy(fn($item) => array_search($item->id, $order));
-    };
-
-    /**
-     * 2. ข้อมูลหน่วยงานที่เกี่ยวข้อง
-     */
     $externalLinks = [
         ['name' => 'สำนักงานคณะกรรมการการอาชีวศึกษา', 'url' => 'https://vec.go.th/'],
         ['name' => 'กองบริหารงานบุคคล (HR-VEC)', 'url' => 'https://hr.vec.go.th/'],
         ['name' => 'สถาบันการอาชีวศึกษา (IPA)', 'url' => 'https://ipa.vec.go.th/'],
         ['name' => 'ศูนย์ความปลอดภัย (V-COP)', 'url' => 'https://v-cop.go.th/'],
     ];
-
-    /**
-     * 3. จัดการ Collection
-     */
-    $mainCategories = $categoriesWithPosts->filter(fn($c) => in_array($c->id, $mainOrder));
-    $mainCategories = $sortByOrder($mainCategories, $mainOrder);
-
-    $sidebarCategories = $categoriesWithPosts->filter(fn($c) => in_array($c->id, $sidebarOrder));
 @endphp
 
-<section class="py-16 bg-gray-50">
+<section id="home-news" class="py-16 bg-gray-50">
     <div class="container mx-auto max-w-7xl px-6 lg:px-12">
         <div class="flex flex-col lg:flex-row lg:space-x-12">
 
             {{-- ================= Main Content ================= --}}
+            @if($mainCategories->isNotEmpty())
             <div class="flex-1 space-y-8">
                 @foreach ($mainCategories as $mainCategory)
                     <div
@@ -65,7 +45,8 @@
             </div>
 
             {{-- ================= Sidebar ================= --}}
-            <aside class="lg:w-1/3 flex flex-col gap-8 mt-12 lg:mt-0">
+            @endif
+            <aside class="{{ $mainCategories->isEmpty() ? 'w-full' : 'lg:w-1/3' }} flex flex-col gap-8 mt-12 lg:mt-0">
                 <div class="bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-sm border border-gray-100">
                     <h3 class="text-xl font-bold text-tech-slate-dark mb-5 flex items-center">
                         <span class="w-2 h-6 bg-tech-green rounded-full mr-3"></span>
@@ -99,12 +80,12 @@
                         </div>
 
                         <ul class="space-y-4">
-                            @foreach ($category->posts->take(4) as $post)
+                            @foreach ($category->posts as $post)
                                 <li>
                                     <a href="{{ route('post.show', $post) }}"
                                         class="flex items-center gap-3 hover:bg-gray-50 p-2 rounded-lg transition-all group">
                                         {{-- Thumbnail --}}
-                                        <img src="{{ $post->image_path ? Storage::url($post->image_path) : asset('images/nopic.webp') }}"
+                                        <img loading="lazy" src="{{ $post->image_path ? Storage::url($post->image_path) : asset('images/nopic.webp') }}"
                                             alt="{{ $post->title }}"
                                             class="w-16 h-16 rounded-xl object-cover flex-shrink-0 shadow-sm group-hover:ring-2 group-hover:ring-tech-green/30 transition-all">
 

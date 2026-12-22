@@ -228,3 +228,39 @@ main {background:#f3f6f7}
   .tree .disclose {order:1}
   .tree .tools {order:2}
 }
+
+.desk.entry.homepage-editor {max-width:920px;grid-template-columns:minmax(0,1fr)}
+.homepage-editor h2 {font-size:21px;font-weight:600;border-top:1px solid #dee7eb;padding-top:20px;scroll-margin-top:100px}
+.homepage-editor :is(button[type=button],summary) {cursor:pointer;color:#076452;padding:8px}
+.homepage-editor button:disabled {opacity:.35;cursor:default}
+.home-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.home-row {padding:12px;background:#f5f8fa;border-radius:10px;overflow-wrap:anywhere}
+.home-row label {margin-bottom:10px}
+.row-tools {display:flex;justify-content:end;gap:8px}
+.row-tools button:last-child {color:#ac3434}
+.home-actions {position:sticky;bottom:0;background:white;border-top:1px solid #dee7eb;z-index:2}
+
+.home-studio {display:grid;grid-template-columns:minmax(380px, .85fr) minmax(0,1.15fr);align-items:start;gap:20px}
+.home-studio .homepage-editor {width:100%;margin:0;gap:18px;padding:20px}
+.home-studio fieldset {display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:14px}
+.home-studio .studio-tabs {display:flex;gap:4px;background:#eef4f5;padding:4px;border-radius:10px;margin:0}
+.home-studio .studio-tabs button {flex:auto;padding:9px 6px;border-radius:7px;color:#385565;font-size:14px}
+.home-studio button[aria-pressed=true] {color:#075d49;background:white;box-shadow:0 1px 4px #0b354628;font-weight:600}
+.home-studio h2 {padding:0;border:none}
+.home-studio h2+small {margin-top:-10px}
+.home-studio fieldset>button {background:#e6f5ef;border-radius:8px}
+.home-studio .home-proof {position:sticky;top:16px;padding:0 16px 14px}
+.proof-screen {height:clamp(280px,69vh,900px);position:relative;background:#dde7ed;border-radius:10px;overflow:hidden;border:1px solid #dce6ea}
+.proof-screen iframe {position:absolute;transform-origin:top left;background:white;max-width:none}
+.home-proof [role=status] {padding-top:6px}
+.home-proof [role=status].problem {color:#aa2444}
+.home-actions .primary:disabled {opacity:.45;cursor:wait}
+@media(max-width:1100px){
+    .home-studio {grid-template-columns:minmax(0,1fr);max-width:760px;margin:auto}
+    .home-studio .home-proof {grid-row:1;top:0;z-index:3;padding:0 10px 6px}
+    .home-proof .bar {padding:5px 0}
+    .proof-screen {height:29vh}
+    .home-studio .studio-tabs button {padding:6px;font-size:13px}
+    .home-proof strong {font-size:14px}
+}
+@media(max-height:620px){.home-studio .home-proof{position:static}}

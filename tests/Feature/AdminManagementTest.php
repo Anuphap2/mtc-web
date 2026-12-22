@@ -118,4 +118,33 @@ class AdminManagementTest extends TestCase
             }
         }
     }
+
+    public function test_home_preview_and_file_settings(): void
+    {
+        $disk = \Illuminate\Support\Facades\Storage::fake('local');
+        $category = Category::create(['name' => 'กิจกรรม']);
+        $ids = [];
+        foreach (range(1, 22) as $i) {
+            $ids[] = Post::create(['category_id' => $category->id, 'title' => "ข่าว $i", 'content' => 'body', 'image_path' => "$i.jpg"])->id;
+        }
+        $this->get(route('admin.home-news.edit'))->assertOk()->assertSee('ภาพต้อนรับ');
+        $url = route('admin.home-news.update');
+        $data = [
+            'hero' => 'manual', 'limit' => 1, 'picks' => [$ids[2], $ids[0]], 'welcome' => 'ทดสอบแบนเนอร์',
+            'sections' => [['category' => $category->id, 'count' => 6, 'area' => 'side']],
+            'departments' => [['name' => 'สาขาทดสอบ', 'icon' => 0, 'description' => 'รายละเอียด']],
+        ];
+        $this->put($url, ['action' => 'preview'] + $data)->assertOk()->assertSee('สาขาทดสอบ')->assertSee('ทดสอบแบนเนอร์');
+        $disk->assertMissing('home-news.json');
+        $this->put($url, ['action' => 'save'] + $data)->assertSessionHasNoErrors()->assertRedirect(route('admin.home-news.edit'));
+        $disk->assertExists('home-news.json');
+        $this->get('/')->assertOk()->assertSee('สาขาทดสอบ')
+            ->assertViewHas('featuredPosts', fn ($posts) => $posts->pluck('id')->all() === $data['picks'])
+            ->assertViewHas('sidebarCategories', fn ($list) => $list->first()->posts->count() === 6);
+        $data['departments'][0]['url'] = 'javascript:alert(1)';
+        $this->put($url, ['action' => 'save'] + $data)->assertSessionHasErrors('departments.0.url');
+        $this->assertDatabaseCount('posts', 22);
+        $page = $this->getJson(route('admin.menus.post-options'))->assertOk()->assertJsonCount(20, 'items');
+        $this->getJson(route('admin.menus.post-options', ['cursor' => $page->json('next')]))->assertJsonCount(2, 'items');
+    }
 }

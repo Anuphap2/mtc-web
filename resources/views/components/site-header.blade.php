@@ -18,7 +18,7 @@
                                 {{ request()->is(ltrim($menu->url, '/'))
                                     ? 'bg-tech-green/10 text-tech-green-dark font-semibold'
                                     : 'text-gray-600 hover:bg-tech-slate-light hover:text-tech-green-dark' }}">
-                                @include('components.menu-label', ['item' => $menu])
+                                <span @if($menu->id === -1) data-draft @endif>{{ $menu->name }}</span>
                             </a>
                         @else
                             {{-- [ปรับปรุง] 3. เช็ค Active State สำหรับ Dropdown (ถ้ามีเมนูลูก active) --}}
@@ -33,7 +33,7 @@
                                     {{ $isDropdownActive
                                         ? 'bg-tech-green/10 text-tech-green-dark font-semibold'
                                         : 'text-gray-600 hover:bg-tech-slate-light hover:text-tech-green-dark' }}">
-                                    @include('components.menu-label', ['item' => $menu])
+                                    <span @if($menu->id === -1) data-draft @endif>{{ $menu->name }}</span>
                                     <svg class="w-4 h-4 ml-1" fill="currentColor" viewBox="0 0 20 20"
                                         xmlns="http://www.w3.org/2000/svg">
                                         <path fill-rule="evenodd"
@@ -113,13 +113,13 @@
                             {{ request()->is(ltrim($menu->url, '/'))
                                 ? 'bg-tech-green/10 text-tech-green-dark font-semibold'
                                 : 'text-gray-700 hover:bg-tech-slate-light' }}">
-                            @include('components.menu-label', ['item' => $menu])
+                            <span @if($menu->id === -1) data-draft @endif>{{ $menu->name }}</span>
                         </a>
                     @else
                         <div x-data="{ open: false }">
                             <button @click="open = !open"
                                 class="flex justify-between items-center w-full px-4 py-3 text-base text-left rounded-lg text-gray-700 hover:bg-tech-slate-light">
-                                <span>@include('components.menu-label', ['item' => $menu])</span>
+                                <span><span @if($menu->id === -1) data-draft @endif>{{ $menu->name }}</span></span>
                                 <svg class="w-5 h-5 transition-transform" :class="{ 'rotate-180': open }"
                                     fill="currentColor" viewBox="0 0 20 20">
                                     <path fill-rule="evenodd"
