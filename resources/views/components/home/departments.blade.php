@@ -29,20 +29,50 @@
         </div>
         <ul id="course-list" class="courses {{ $expanded ? 'expanded' : '' }}">
             @foreach($departments as $i => $dept)
-                <li data-course id="course-{{ $i }}" tabindex="-1">
-                    <span class="course-art">
-                        <svg aria-hidden="true" width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="{{ $symbols[$dept['icon']] ?? $symbols[0] }}"/>
-                        </svg>
+                @php
+                    $coverSrc = $dept['imageData'] ?? (!empty($dept['image']) ? asset('storage/'.$dept['image']) : null);
+                    $pdfUrl = !empty($dept['pdf']) ? asset('storage/'.$dept['pdf']) : null;
+                    $hasUrl = !empty($dept['url']);
+                    $primaryHref = $hasUrl ? $dept['url'] : $pdfUrl;
+                    $showPdfBadge = ($hasUrl && ($pdfUrl || !empty($dept['hasPdfPreview']))) || (!$hasUrl && ($pdfUrl || !empty($dept['hasPdfPreview'])));
+                @endphp
+                <li data-course id="course-{{ $i }}" tabindex="-1" class="{{ $coverSrc ? 'has-cover' : '' }}">
+                    <span class="course-art{{ $coverSrc ? ' course-cover' : '' }}">
+                        @if($coverSrc)
+                            <img src="{{ $coverSrc }}" alt="" loading="lazy" decoding="async">
+                        @else
+                            <svg aria-hidden="true" width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="{{ $symbols[$dept['icon']] ?? $symbols[0] }}"/>
+                            </svg>
+                        @endif
                     </span>
                     <h3>
-                        @if(!empty($dept['url']))
-                            <a href="{{ $dept['url'] }}" target="_blank" rel="noopener">{{ $dept['name'] }}</a>
+                        @if($primaryHref)
+                            <a href="{{ $primaryHref }}" target="_blank" rel="noopener">{{ $dept['name'] }}</a>
                         @else
                             {{ $dept['name'] }}
                         @endif
                     </h3>
                     @if(!empty($dept['description']))<p>{{ $dept['description'] }}</p>@endif
+                    @if($showPdfBadge)
+                        <div class="course-meta">
+                            @if($hasUrl && $pdfUrl)
+                                <a class="course-pdf-link" href="{{ $pdfUrl }}" target="_blank" rel="noopener">
+                                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/>
+                                    </svg>
+                                    <span>PDF</span>
+                                </a>
+                            @else
+                                <span class="course-pdf-link">
+                                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/>
+                                    </svg>
+                                    <span>PDF</span>
+                                </span>
+                            @endif
+                        </div>
+                    @endif
                 </li>
             @endforeach
         </ul>

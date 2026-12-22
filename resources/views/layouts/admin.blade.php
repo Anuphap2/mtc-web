@@ -19,8 +19,8 @@
         <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
     @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="{{ asset('admin.css') }}?v=home-2">
-    <script defer src="{{ asset('admin.js') }}?v=home-2"></script>
+    <link rel="stylesheet" href="{{ asset('admin.css') }}?v=home-3">
+    <script defer src="{{ asset('admin.js') }}?v=home-3"></script>
     @stack('styles')
 </head>
 <body class="console" x-data="{ drawer:false }" @keydown.escape.window="drawer=false">

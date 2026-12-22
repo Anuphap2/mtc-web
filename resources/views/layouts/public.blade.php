@@ -32,7 +32,7 @@
 
     <link rel="stylesheet" href="{{ asset('navigation.css') }}">
     @stack('styles')
-    <link rel="stylesheet" href="{{ asset('college.css') }}?v=mtc-2">
+    <link rel="stylesheet" href="{{ asset('college.css') }}?v=mtc-3">
     <script defer src="{{ asset('college.js') }}?v=mtc-2"></script>
 </head>
 

@@ -210,13 +210,13 @@ document.querySelectorAll('.home-studio').forEach(studio => {
             doc.querySelectorAll('a').forEach(el => el.removeAttribute('href'));
             doc.querySelector('#home-courses [x-show]')?.style.removeProperty('display');
             doc.querySelectorAll('#home-courses button').forEach(el => el.remove());
-            doc.querySelectorAll('.campus img').forEach((image, index) => {
+            doc.querySelectorAll('.campus > img').forEach((image, index) => {
                 if (index) image.style.display = 'none';
             });
             frame.onload = () => {
                 if (request.signal.aborted) return;
                 const preview = frame.contentDocument;
-                const photos = preview.querySelectorAll('.campus img');
+                const photos = preview.querySelectorAll('.campus > img');
                 let index = 0;
                 preview.querySelectorAll('.campus-nav button').forEach((button, direction) => {
                     button.onclick = () => {
@@ -249,6 +249,9 @@ document.querySelectorAll('.home-studio').forEach(studio => {
     form.addEventListener('draft', schedule);
     form.addEventListener('input', event => {
         if (!event.target.closest('[data-post-picker]')) schedule();
+    });
+    form.addEventListener('change', event => {
+        if (event.target.matches('input[type="file"]')) schedule();
     });
     form.addEventListener('submit', event => {
         if (event.submitter !== save) return;

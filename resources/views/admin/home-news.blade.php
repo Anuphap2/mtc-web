@@ -166,6 +166,36 @@
                             <option value="{{ $key }}">{{ $dept['name'] }}</option>
                         @endforeach
                     </select></label>
+                    <input type="hidden" :name="'departments['+i+'][image]'" :value="row.image || ''">
+                    <div class="course-media-field">
+                        <template x-if="row.image">
+                            <img class="course-cover-preview" :src="'{{ asset('storage') }}/'+row.image" :alt="'รูปปก '+row.name">
+                        </template>
+                        <div>
+                            <label>รูปปกสาขาวิชา (ถ้ามี)
+                                <input type="file" accept="image/png,image/jpeg,image/webp" :name="'departments['+i+'][cover]'">
+                            </label>
+                            <small>หากไม่อัปโหลดจะแสดงไอคอนเดิม · JPG/PNG/WebP ไม่เกิน 2 MB (แนะนำ 16:9)</small>
+                            <label class="tick" x-show="row.image">
+                                <input type="checkbox" :name="'departments['+i+'][removeImage]'" value="1"> เอารูปปกออก
+                            </label>
+                        </div>
+                    </div>
+                    <input type="hidden" :name="'departments['+i+'][pdf]'" :value="row.pdf || ''">
+                    <div class="course-pdf-field">
+                        <label>ไฟล์เอกสาร PDF ของสาขา (ถ้ามี)
+                            <input type="file" accept="application/pdf,.pdf" :name="'departments['+i+'][document]'">
+                        </label>
+                        <small>รองรับไฟล์ PDF ไม่เกิน 10 MB · หากมีทั้งลิงก์และ PDF การ์ดจะแสดงปุ่ม PDF แยกให้กดเปิดได้</small>
+                        <template x-if="row.pdf">
+                            <div class="course-pdf-current">
+                                <a :href="'{{ asset('storage') }}/'+row.pdf" target="_blank" rel="noopener">เปิดไฟล์ PDF ปัจจุบัน ↗</a>
+                                <label class="tick">
+                                    <input type="checkbox" :name="'departments['+i+'][removePdf]'" value="1"> เอาไฟล์ PDF ออก
+                                </label>
+                            </div>
+                        </template>
+                    </div>
                 </details>
                 <div class="row-tools">
                 <button type="button" aria-label="เลื่อนขึ้น" title="เลื่อนขึ้น" :disabled="i===0" @click="departments.splice(i-1,0,departments.splice(i,1)[0])">↑</button>
@@ -174,7 +204,7 @@
             </div>
             </div>
         </template>
-        <button type="button" :disabled="departments.length>=60" @click="departments.push({key:++seq,name:'',description:'',url:'',icon:0,fresh:true})">+ เพิ่มสาขาวิชา</button>
+        <button type="button" :disabled="departments.length>=60" @click="departments.push({key:++seq,name:'',description:'',url:'',icon:0,image:'',pdf:'',fresh:true})">+ เพิ่มสาขาวิชา</button>
         </fieldset>
         <fieldset id="orgs" x-show="tab==='orgs'">
             <h2>หน่วยงานที่เกี่ยวข้อง</h2>

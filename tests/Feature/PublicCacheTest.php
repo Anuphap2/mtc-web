@@ -132,4 +132,81 @@ class PublicCacheTest extends TestCase
         $this->get('/')->assertOk()->assertSee('hero-promo-director')
             ->assertSee('ผู้อำนวยการทดสอบ')->assertDontSee('id="director-message"');
     }
+
+    public function test_departments_support_cover_images_and_pdfs_with_cleanup(): void
+    {
+        $this->actingAs(User::factory()->create(['username' => 'editor']));
+        $settings = HomeNews::defaults();
+        $base = [
+            'action' => 'save',
+            'sectionOrder' => $settings['sectionOrder'],
+            'heroPanel' => 'none',
+            'hero' => 'off',
+            'limit' => 1,
+            'welcome' => $settings['welcome'],
+            'sections' => [],
+        ];
+
+        $this->put(route('admin.home-news.update'), $base + [
+            'departments' => [
+                [
+                    'name' => 'แผนกช่างทดสอบ',
+                    'description' => 'รายละเอียด',
+                    'url' => 'https://example.org/course',
+                    'icon' => 0,
+                    'image' => '../.env',
+                    'pdf' => '../../secret.pdf',
+                    'cover' => UploadedFile::fake()->image('cover.png', 640, 360),
+                    'document' => UploadedFile::fake()->create('syllabus.pdf', 120, 'application/pdf'),
+                ],
+                [
+                    'name' => 'แผนกเฉพาะ PDF',
+                    'description' => '',
+                    'url' => '',
+                    'icon' => 1,
+                    'document' => UploadedFile::fake()->create('guide.pdf', 80, 'application/pdf'),
+                ],
+            ],
+        ])->assertSessionHasNoErrors()->assertRedirect(route('admin.home-news.edit'));
+
+        $saved = HomeNews::read()['departments'];
+        $this->assertStringStartsWith('departments/', $saved[0]['image']);
+        $this->assertStringStartsWith('departments/pdfs/', $saved[0]['pdf']);
+        $this->assertSame('', $saved[1]['image']);
+        $this->assertStringStartsWith('departments/pdfs/', $saved[1]['pdf']);
+        Storage::disk('public')->assertExists($saved[0]['image']);
+        Storage::disk('public')->assertExists($saved[0]['pdf']);
+        Storage::disk('public')->assertExists($saved[1]['pdf']);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('course-cover', $html);
+        $this->assertStringContainsString($saved[0]['image'], $html);
+        $this->assertStringContainsString($saved[0]['pdf'], $html);
+        $this->assertStringContainsString('https://example.org/course', $html);
+        $this->assertStringContainsString('course-pdf-link', $html);
+        $this->assertStringContainsString($saved[1]['pdf'], $html);
+
+        $oldImage = $saved[0]['image'];
+        $oldPdf = $saved[0]['pdf'];
+        $secondPdf = $saved[1]['pdf'];
+
+        $this->put(route('admin.home-news.update'), $base + [
+            'departments' => [[
+                'name' => 'แผนกช่างทดสอบ',
+                'description' => 'รายละเอียด',
+                'url' => '',
+                'icon' => 0,
+                'image' => $oldImage,
+                'pdf' => $oldPdf,
+                'removeImage' => true,
+                'removePdf' => true,
+            ]],
+        ])->assertSessionHasNoErrors()->assertRedirect(route('admin.home-news.edit'));
+
+        Storage::disk('public')->assertMissing($oldImage);
+        Storage::disk('public')->assertMissing($oldPdf);
+        Storage::disk('public')->assertMissing($secondPdf);
+        $this->assertSame('', HomeNews::read()['departments'][0]['image']);
+        $this->assertSame('', HomeNews::read()['departments'][0]['pdf']);
+    }
 }

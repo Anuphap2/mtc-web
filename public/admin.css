@@ -253,6 +253,13 @@ main {background:#f3f6f7}
 .home-studio .agency-row {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .home-studio .agency-logo-field {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .home-studio .agency-logo-preview {width:54px;height:54px;object-fit:contain;background:#f4f7f8;border:1px solid #dce5e8;border-radius:8px;padding:4px}
+.home-studio .course-media-field {display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-top:8px;padding-top:10px;border-top:1px solid #e2eaed}
+.home-studio .course-cover-preview {width:128px;aspect-ratio:16/9;object-fit:cover;background:#eef5f6;border:1px solid #dce5e8;border-radius:8px;flex:none}
+.home-studio .course-media-field>div {flex:1 1 200px;min-width:0}
+.home-studio .course-media-field small,.home-studio .course-pdf-field small {display:block;margin:-6px 0 8px;color:#536a79;font-size:12.5px}
+.home-studio .course-pdf-field {margin-top:8px;padding-top:10px;border-top:1px solid #e2eaed}
+.home-studio .course-pdf-current {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.home-studio .course-pdf-current a {color:#006956;font-size:13.5px;font-weight:500;text-decoration:underline}
 .proof-screen {height:clamp(280px,69vh,900px);position:relative;background:#dde7ed;border-radius:10px;overflow:hidden;border:1px solid #dce6ea}
 .proof-screen iframe {position:absolute;transform-origin:top left;background:white;max-width:none}
 .home-proof [role=status] {padding-top:6px}
