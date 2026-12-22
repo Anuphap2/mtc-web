@@ -1,6 +1,6 @@
 <x-public-layout>
     @push('styles')
-        <link rel="stylesheet" href="{{ asset('home-extras.css') }}?v=home-2">
+        <link rel="stylesheet" href="{{ asset('home-extras.css') }}?v=home-3">
     @endpush
 
     @if(!empty($previewNews))
@@ -12,121 +12,9 @@
         </dialog>
     @endif
 
-    {{-- 1. HERO SLIDER --}}
-    <x-home.hero-slider :welcome="$welcome" :featuredPosts="$featuredPosts" />
-
-    {{-- 2. DIRECTOR'S WELCOME --}}
-    <x-home.director-welcome />
-
-    {{-- 3. POSTS BY CATEGORY --}}
-    <x-home.category-posts :mainCategories="$mainCategories" :sidebarCategories="$sidebarCategories" />
-
-    <x-home.social :activities="$activities" />
-
-    {{-- 4. E-SERVICE LINKS --}}
-    <x-home.eservice-links />
-
-    {{-- 5. DEPARTMENTS --}}
-    <x-home.departments :departments="$departments" :expanded="!empty($previewNews)" />
-
-    {{-- 6. CTA APPLY --}}
-    <x-home.cta-apply />
-
-    <section class="py-16 bg-white">
-        <div class="max-w-6xl mx-auto px-4">
-            <div class="text-center mb-10">
-                <h2 class="text-4xl font-extrabold text-gray-900 tracking-tight">MTC <span
-                        class="text-blue-600">Present</span></h2>
-                <div class="h-1 w-20 bg-blue-600 mx-auto mt-4 rounded-full"></div>
-            </div>
-
-            <div class="relative aspect-video rounded-2xl overflow-hidden shadow-2xl border-4 border-gray-100 group">
-                <x-home.video id="odsuzMewbFM" />
-            </div>
-            <p class="mt-6 text-center text-gray-500 text-lg font-medium italic">
-                "วิดีโอประชาสัมพันธ์วิทยาลัยเทคนิคแม่สอด"
-            </p>
-        </div>
-    </section>
-
-    <section class="py-16 bg-gray-50 border-t border-gray-100">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="flex flex-col md:flex-row justify-between items-end mb-12">
-                <div>
-                    <h2 class="text-3xl font-bold text-gray-800">MTC Start up <span
-                            class="text-red-600">FC.D.I.Y.</span></h2>
-                    <p class="text-gray-500 mt-2 text-lg">
-                        คลังวิดีโอความรู้และการสอนจากคุณครูผู้เชี่ยวชาญ</p>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-
-                <div
-                    class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100">
-                    <div class="aspect-video bg-black">
-                        <x-home.video id="la3WI307sko" />
-                    </div>
-                    <div class="p-5">
-                        <span
-                            class="px-3 py-1 text-xs font-semibold text-blue-600 bg-blue-50 rounded-full">ช่างกลโรงงาน</span>
-                        <h3 class="mt-3 text-lg font-bold text-gray-800 leading-snug">
-                            หัวจับชิ้นงานเครื่องกลึงงานเครื่องมือกลเบื้องต้น</h3>
-                        <p class="mt-2 text-sm text-gray-600 line-clamp-2">สำหรับงานเทคนิคพื้นฐาน
-                            และช่างกลโรงงานที่ต้องการปูพื้นฐานการใช้งาน</p>
-                        <div class="mt-4 pt-4 border-t border-gray-50 flex items-center">
-                            <div
-                                class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-500">
-                                ว</div>
-                            <p class="ml-3 text-sm font-medium text-gray-700">อ.วรวิทย์ ไววิทยานนท์</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div
-                    class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100">
-                    <div class="aspect-video bg-black">
-                        <x-home.video id="dbrfNBhhWvE" />
-                    </div>
-                    <div class="p-5">
-                        <span
-                            class="px-3 py-1 text-xs font-semibold text-green-600 bg-green-50 rounded-full">คอมพิวเตอร์</span>
-                        <h3 class="mt-3 text-lg font-bold text-gray-800 leading-snug">การสอนประกอบและถอดคอมพิวเตอร์ PC
-                        </h3>
-                        <p class="mt-2 text-sm text-gray-600 line-clamp-2">
-                            เจาะลึกทุกขั้นตอนการดูแลรักษาคอมพิวเตอร์และการประกอบอุปกรณ์</p>
-                        <div class="mt-4 pt-4 border-t border-gray-50 flex items-center">
-                            <div
-                                class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-500">
-                                ก</div>
-                            <p class="ml-3 text-sm font-medium text-gray-700">อ.เกียรติศักดิ์ บุญยืน</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div
-                    class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100">
-                    <div class="aspect-video bg-black">
-                        <x-home.video id="v_5YslnpIwE" />
-                    </div>
-                    <div class="p-5">
-                        <span
-                            class="px-3 py-1 text-xs font-semibold text-purple-600 bg-purple-50 rounded-full">อิเล็กทรอนิกส์</span>
-                        <h3 class="mt-3 text-lg font-bold text-gray-800 leading-snug">การใช้งานโปรแกรม Proteus
-                            เบื้องต้น
-                        </h3>
-                        <p class="mt-2 text-sm text-gray-600 line-clamp-2">
-                            เรียนรู้การเขียนแบบอิเล็กทรอนิกส์ด้วยคอมพิวเตอร์แบบ Step-by-Step</p>
-                        <div class="mt-4 pt-4 border-t border-gray-50 flex items-center">
-                            <div
-                                class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-500">
-                                พ</div>
-                            <p class="ml-3 text-sm font-medium text-gray-700">อ.พงศกร อินทรีย์</p>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
+    @isset($publicBody)
+        {!! $publicBody !!}
+    @else
+        @include('partials.home-body')
+    @endisset
 </x-public-layout>

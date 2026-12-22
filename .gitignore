@@ -24,6 +24,7 @@
 /auth.json
 /node_modules
 /public/hot
+/public/thumb/
 /public/storage
 /storage/*.key
 /storage/pail

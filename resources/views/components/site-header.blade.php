@@ -1,10 +1,10 @@
-<header class="site-head bg-white shadow-sm sticky top-0 z-50 border-b border-gray-200"
+<header class="site-head bg-white sticky top-0 z-50 border-b border-gray-200"
         x-data="{ mobileOpen: false }" :class="{ 'panel-open': mobileOpen }" @keydown.escape="mobileOpen = false">
     <div class="site-bar">
             {{-- Logo --}}
             <a href="{{ route('home') }}" class="flex items-center space-x-3">
                 <img class="h-14 w-auto" src="{{ asset('images/logo.webp') }}" alt="Logo MTC" loading="lazy">
-                <span class="font-bold text-lg text-tech-slate-dark">วิทยาลัยเทคนิคแม่สอด</span>
+                <span class="font-semibold text-lg text-tech-slate-dark">วิทยาลัยเทคนิคแม่สอด</span>
             </a>
 
             {{-- Desktop Navigation --}}
@@ -13,7 +13,7 @@
                     @foreach ($public_menus as $menu)
                         @if ($menu->children->isEmpty())
                             {{-- [ปรับปรุง] 2. เพิ่มเงื่อนไข Active State (ไฮไลท์เมนูปัจจุบัน) --}}
-                            <a href="{{ url($menu->url) }}"
+                            <a href="{{ \App\Support\PublicLink::resolve($menu->url) }}"
                                 class="px-4 py-2 text-sm font-medium rounded-lg transition
                                 {{ request()->is(ltrim($menu->url, '/'))
                                     ? 'bg-tech-green/10 text-tech-green-dark font-semibold'
@@ -64,6 +64,11 @@
             </nav>
 
             {{-- [ปรับปรุง] 4. เพิ่มปุ่ม Hamburger สำหรับ Mobile --}}
+            @if(isset($public_menus) && !request()->routeIs('admin.menus.preview'))
+                <button type="button" class="find-open" aria-label="ค้นหาในเว็บไซต์" aria-haspopup="dialog">
+                    <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                </button>
+            @endif
             <div class="site-more">
                 <button aria-label="เปิดเมนูทั้งหมด" x-ref="more" :aria-expanded="mobileOpen" @click="mobileOpen = true; $nextTick(() => $refs.closeMenu.focus())"
                     class="text-gray-600 hover:text-tech-green-dark p-2 rounded-md">
@@ -91,7 +96,7 @@
         <div class="flex justify-between items-center mb-8">
             <a href="{{ route('home') }}" class="flex items-center space-x-3">
                 <img class="h-12 w-auto" src="{{ asset('images/logo.png') }}" alt="Logo MTC">
-                <span class="font-bold text-base text-tech-slate-dark">วิทยาลัยเทคนิคแม่สอด</span>
+                <span class="font-semibold text-base text-tech-slate-dark">วิทยาลัยเทคนิคแม่สอด</span>
             </a>
             <button x-ref="closeMenu" @click="mobileOpen = false; $refs.more.focus()" class="text-gray-500 hover:text-tech-green-dark p-2">
                 <span class="sr-only">ปิดเมนู</span>
@@ -108,7 +113,7 @@
             @isset($public_menus)
                 @foreach ($public_menus as $menu)
                     @if ($menu->children->isEmpty())
-                        <a href="{{ url($menu->url) }}"
+                        <a href="{{ \App\Support\PublicLink::resolve($menu->url) }}"
                             class="block px-4 py-3 text-base rounded-lg
                             {{ request()->is(ltrim($menu->url, '/'))
                                 ? 'bg-tech-green/10 text-tech-green-dark font-semibold'
@@ -117,7 +122,7 @@
                         </a>
                     @else
                         <div x-data="{ open: false }">
-                            <button @click="open = !open"
+                            <button @click="open = !open" :aria-expanded="open"
                                 class="flex justify-between items-center w-full px-4 py-3 text-base text-left rounded-lg text-gray-700 hover:bg-tech-slate-light">
                                 <span><span @if($menu->id === -1) data-draft @endif>{{ $menu->name }}</span></span>
                                 <svg class="w-5 h-5 transition-transform" :class="{ 'rotate-180': open }"

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="font-kanit">
+<html lang="th" class="font-kanit">
 
 <head>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=mtc-1">
@@ -7,24 +7,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'วิทยาลัยเทคนิคแม่สอด' }}</title>
-    <meta name="description"
-        content="วิทยาลัยเทคนิคแม่สอด แหล่งรวมข่าวสาร กิจกรรม และข้อมูลการศึกษา สำหรับนักเรียนและประชาชน">
-    <meta name="keywords" content="วิทยาลัย, แม่สอด, การศึกษา, ข่าวสาร, กิจกรรม">
-    <meta name="robots" content="index, follow">
-
-    <!-- Open Graph -->
-    <meta property="og:title" content="วิทยาลัยเทคนิคแม่สอด">
-    <meta property="og:description" content="ข่าวสาร กิจกรรม และข้อมูลการศึกษา">
-    <meta property="og:type" content="website">
+    @php
+        $pageTitle = $attributes->get('heading', 'วิทยาลัยเทคนิคแม่สอด');
+        $desc = $attributes->get('description') ?: 'ข่าวสาร หลักสูตรและการสมัครเรียน วิทยาลัยเทคนิคแม่สอด';
+        $photo = $attributes->get('photo') ?: asset('images/logo.png');
+    @endphp
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $desc }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $desc }}">
+    <meta property="og:type" content="{{ $attributes->has('article') ? 'article' : 'website' }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="{{ asset('images/logo.png') }}">
-
-    {{-- Google Fonts --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
+    <meta property="og:image" content="{{ $photo }}">
+    <meta property="og:locale" content="th_TH">
+    <link rel="preload" href="{{ asset('fonts/kanit/thai-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('fonts/kanit/kanit.css') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
@@ -35,6 +32,8 @@
 
     <link rel="stylesheet" href="{{ asset('navigation.css') }}">
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('college.css') }}">
+    <script defer src="{{ asset('college.js') }}"></script>
 </head>
 
 <body class="bg-gray-50 text-gray-700">
@@ -48,7 +47,7 @@
         </main>
 
         {{-- Footer --}}
-        <footer class="bg-tech-slate-dark text-gray-300 mt-8">
+        <footer id="contact" class="bg-tech-slate-dark text-gray-300 mt-8">
             <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
 
                 {{-- Footer Content --}}
@@ -57,16 +56,16 @@
                     {{-- ข้อมูลติดต่อ --}}
                     <div>
                         <h5 class="text-lg font-semibold text-white mb-3">ข้อมูลติดต่อ</h5>
-                        <p class="text-sm"><i class="fas fa-map-marker-alt mr-1"></i> หมู่ที่ 10 ถนนสายแม่สอด-แม่ปะใต้
+                        <p class="text-sm">หมู่ที่ 10 ถนนสายแม่สอด-แม่ปะใต้
                             ตำบลแม่ปะ, Maesod, Tak 63110</p>
-                        <p class="text-sm mt-1"><i class="fas fa-phone mr-1"></i> โทรศัพท์: 055-532-644</p>
-                        <p class="text-sm mt-1"><i class="fas fa-fax mr-1"></i> โทรสาร: 055-532-644</p>
+                        <p class="text-sm mt-1">โทรศัพท์ <a href="tel:055532644">055-532-644</a></p>
+                        <p class="text-sm mt-1">โทรสาร 055-532-644</p>
                         {{-- <p class="text-sm mt-1"><i class="fas fa-envelope mr-1"></i> อีเมล: example@email.com</p> --}}
                     </div>
 
-                    {{-- ลิงค์หน่วยงานภายนอก --}}
+                    {{-- ลิงก์หน่วยงานภายนอก --}}
                     <div>
-                        <h5 class="text-lg font-semibold text-white mb-3">ลิงค์หน่วยงานภายนอก</h5>
+                        <h5 class="text-lg font-semibold text-white mb-3">ลิงก์หน่วยงานภายนอก</h5>
                         <ul class="space-y-2 text-sm">
                             <li><a href="http://www.vec.go.th/" target="_blank"
                                     class="hover:text-white hover:underline">สำนักงานคณะกรรมการการอาชีวศึกษา</a></li>
@@ -139,7 +138,7 @@
 
                 <hr class="border-gray-700 my-8">
 
-                <div class="text-center text-sm">&copy; 2568 วิทยาลัยเทคนิคแม่สอด | สงวนลิขสิทธิ์ทุกประการ</div>
+                <div class="text-center text-sm">&copy; {{ now()->year + 543 }} วิทยาลัยเทคนิคแม่สอด | สงวนลิขสิทธิ์ทุกประการ</div>
 
             </div>
         </footer>
@@ -147,6 +146,7 @@
     </div>
 
 
+    @include('components.public-tools')
     @stack('scripts')
 </body>
 

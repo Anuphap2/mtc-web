@@ -1,4 +1,4 @@
-@props(['featuredPosts', 'welcome'])
+@props(['featuredPosts', 'welcome','courses'])
 @if($featuredPosts->isNotEmpty())
     <section class="campus" aria-label="ภาพต้อนรับ" x-data="{ current: 0 }">
         @foreach ($featuredPosts as $featured)
@@ -13,6 +13,10 @@
                 <div>
                     <p>ยินดีต้อนรับสู่</p>
                     <h1>{{ $welcome }}</h1>
+                    <div class="hero-actions">
+                        <a href="https://admission.dbtmaesod.com/" target="_blank" rel="noopener">สมัครเรียนออนไลน์ ↗</a>
+                        @if($courses)<a href="#home-courses">สำรวจสาขาวิชา</a>@endif
+                    </div>
                 </div>
             @endif
             @if($featuredPosts->count() > 1)

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 final class HomeNews
 {
     private const FILE = 'home-news.json';
-    private const FIELDS = ['id', 'title', 'category_id', 'image_path', 'created_at'];
+    private const FIELDS = ['id', 'title', 'category_id', 'image_path', 'pdf_path', 'created_at'];
 
     public static function catalog(): array
     {

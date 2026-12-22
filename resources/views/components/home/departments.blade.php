@@ -1,68 +1,51 @@
-@props(['departments', 'expanded' => false])
+@props(['departments','expanded'=>false])
+@php
+    // Keys follow the existing icon choices saved for each department.
+    $symbols = [
+        'M3 4h18v13H3zM8 21h8M12 17v4M6 13l4-4 3 2 5-5',
+        'M5 2h14v20H5zM8 6h8M8 11h1m3 0h1m3 0h1M8 15h1m3 0h1m3 0h1M8 19h1m3 0h5',
+        'M3 9h6l11-5v16L9 15H3zM8 15l2 6H6l-2-6M9 9v6',
+        'M2 5h12v12H8m-4 0H2V5m12 4h5l3 5v3h-2m-4 0h-2M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+        'M2 19h20M4 16a8 8 0 0 1 16 0zM12 8V5m-2 0h4',
+        'M3 10l3-6h12l3 6v8H3zM3 10h18M6 14h2m8 0h2M5 18v3m14-3v3',
+        'M14 2L4 14h7l-1 8 10-12h-7z',
+        'M12 2l9 5v10l-9 5-9-5V7zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+        'M3 19v-6a9 9 0 0 1 18 0v6zM12 15l5-6M6 13h1m5-6v1',
+        'M4 8h12v3l5-2v10l-5-2v2H8l-4-4zM7 5h6m-3 0v3M1 10v5',
+        'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+        'M2 12h5l3-9 4 18 3-9h5',
+        'M2 21h20M4 21V9l8-6 8 6v12m-11 0V11h6v10',
+        'M8 3a4 4 0 0 0 8 0l6 4-3 5-2-1v10H7V11l-2 1-3-5z',
+    ];
+@endphp
 @if(count($departments))
-<section id="home-courses" class="py-14 bg-tech-slate-light" x-data="{ open: @js($expanded) }">
-    <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-        {{-- Header & Button --}}
-        <div class="mb-12 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-            <div class="text-center md:text-left">
-                <h2 class="text-3xl md:text-4xl font-bold text-tech-slate-dark">สาขาวิชา</h2>
-                <p class="mt-2 text-lg text-gray-600">เลือกเส้นทางอาชีพที่เหมาะกับคุณ</p>
-                <div class="mt-4 h-1 w-24 bg-tech-green rounded-full mx-auto md:mx-0"></div>
-            </div>
-
-            {{-- ปุ่มสำหรับกดดูทั้งหมด/ย่อเก็บ --}}
-            <div class="flex justify-center">
-                <button 
-                    @click="open = !open" 
-                    class="inline-flex items-center px-6 py-3 bg-white border-2 border-tech-green text-tech-green font-bold rounded-full transition-all duration-300 shadow-md active:scale-95"
-                >
-                    <span x-text="open ? 'ซ่อนรายชื่อสาขา' : 'ดูรายชื่อสาขาวิชาทั้งหมด'"></span>
-                    <svg 
-                        class="ml-2 w-5 h-5 transition-transform duration-300" 
-                        :class="open ? 'rotate-180' : ''"
-                        fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                    >
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </button>
-            </div>
+<section id="home-courses" class="course-band">
+    <div class="wrap-site">
+        <div class="section-head">
+            <h2>สาขาวิชา</h2>
+            @if(count($departments) > 4 && !$expanded)
+                <button type="button" data-expand aria-controls="course-list" aria-expanded="false">ดูทั้งหมด {{ count($departments) }} สาขา</button>
+            @endif
         </div>
-
-        {{-- Departments Grid (Hidden by default) --}}
-        <div 
-            x-show="open" 
-            x-collapse.duration.500ms
-            style="display: none;" {{-- ป้องกันอาการวูบตอนโหลดหน้า --}}
-        >
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-                @foreach ($departments as $dept)
-                    @php($style = \App\Support\HomeNews::catalog()[$dept['icon']])
-                    <a @if(!empty($dept['url'])) href="{{ $dept['url'] }}" target="_blank" rel="noopener noreferrer" @endif class="group block h-full break-words" data-course>
-                        <div class="relative p-6 bg-white rounded-2xl shadow-lg h-full transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-2 hover:border-tech-green/30 border border-transparent">
-                            
-                            {{-- Icon --}}
-                            <div class="mb-4 flex items-center justify-center w-16 h-16 rounded-full {{ $style['bg_color_class'] }} border {{ $style['border_color_class'] }} transition-transform duration-500 group-hover:rotate-[360deg]">
-                                <svg class="w-8 h-8 {{ $style['icon_color_class'] }}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    {!! $style['svg_path'] !!}
-                                </svg>
-                            </div>
-
-                            {{-- Content --}}
-                            <div class="pt-4 text-center lg:text-left">
-                                <h3 class="text-lg md:text-xl font-bold text-tech-slate-dark mb-2 group-hover:text-tech-green transition-colors">
-                                    {{ $dept['name'] }}
-                                </h3>
-                                <p class="text-sm text-gray-600 line-clamp-3 leading-relaxed">
-                                    {{ $dept['description'] ?? '' }}
-                                </p>
-                            </div>
-                        </div>
-                    </a>
-                @endforeach
-            </div>
-        </div>
-
+        <ul id="course-list" class="courses {{ $expanded ? 'expanded' : '' }}">
+            @foreach($departments as $i => $dept)
+                <li data-course id="course-{{ $i }}" tabindex="-1">
+                    <span class="course-art">
+                        <svg aria-hidden="true" width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="{{ $symbols[$dept['icon']] ?? $symbols[0] }}"/>
+                        </svg>
+                    </span>
+                    <h3>
+                        @if(!empty($dept['url']))
+                            <a href="{{ $dept['url'] }}" target="_blank" rel="noopener">{{ $dept['name'] }}</a>
+                        @else
+                            {{ $dept['name'] }}
+                        @endif
+                    </h3>
+                    @if(!empty($dept['description']))<p>{{ $dept['description'] }}</p>@endif
+                </li>
+            @endforeach
+        </ul>
     </div>
 </section>
 @endif

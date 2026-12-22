@@ -13,17 +13,17 @@
                 </svg>
                 Facebook · PRMTC
             </div>
-            <h2 id="social-heading">ติดตามรั้วเทคนิคแม่สอด</h2>
+            <h2 id="social-heading">กิจกรรมวิทยาลัย</h2>
             <p>ภาพกิจกรรม ผลงานนักศึกษา และข่าวประชาสัมพันธ์จากวิทยาลัยเทคนิคแม่สอด</p>
             <div class="social-links">
-                <a href="{{ $page }}" target="_blank" rel="noopener">เปิดเพจ Facebook ↗</a>
+                <a href="{{ $page }}" target="_blank" rel="noopener">เปิดเพจ Facebook</a>
                 <a href="{{ $page }}/videos" target="_blank" rel="noopener">
                     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>
                     วิดีโอกิจกรรม
                 </a>
             </div>
             <button type="button" aria-controls="college-feed" :aria-expanded="feed" @click="feed = !feed"
-                    x-text="feed ? 'กลับไปดูภาพกิจกรรม' : 'ดูโพสต์ Facebook ที่นี่'"></button>
+                    x-text="feed ? 'กลับไปดูภาพกิจกรรม' : 'อ่านโพสต์ในหน้านี้'"></button>
         </div>
         <div class="social-media" id="college-feed">
             <div x-show="!feed" class="campus-photos photos-{{ $photos->count() }}">
