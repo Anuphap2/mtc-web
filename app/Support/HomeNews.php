@@ -27,6 +27,16 @@ final class HomeNews
                 'url' => $row['url'] ?? null, 'icon' => $key,
             ], self::catalog(), array_keys(self::catalog())),
             'hero' => 'featured', 'limit' => 1, 'picks' => [], 'social' => 1,
+            'heroPanel' => 'director', 'heroPanelMove' => true,
+            'sectionOrder' => ['shortcuts','news','courses','director','social','film','lessons'],
+            'hiddenSections' => [],
+            'externalLinksEnabled' => true,
+            'externalLinks' => [
+                ['name' => 'สำนักงานคณะกรรมการการอาชีวศึกษา', 'url' => 'https://vec.go.th/', 'image' => 'images/agencies/vec.png'],
+                ['name' => 'กองบริหารงานบุคคล (HR-VEC)', 'url' => 'https://hr.vec.go.th/', 'image' => 'images/agencies/hr-vec.png'],
+                ['name' => 'สถาบันการอาชีวศึกษา (IPA)', 'url' => 'https://ipa.vec.go.th/', 'image' => 'images/agencies/vec.png'],
+                ['name' => 'ศูนย์ความปลอดภัย (V-COP)', 'url' => 'https://v-cop.go.th/', 'image' => 'images/agencies/v-cop.png'],
+            ],
             'sections' => [
                 ['category' => 5, 'area' => 'main', 'count' => 3],
                 ['category' => 1, 'area' => 'main', 'count' => 3],
@@ -43,7 +53,14 @@ final class HomeNews
         }
 
         try {
-            return json_decode($disk->get(self::FILE), true, 512, JSON_THROW_ON_ERROR) + self::defaults();
+            $stored = json_decode($disk->get(self::FILE), true, 512, JSON_THROW_ON_ERROR);
+            $settings = $stored + self::defaults();
+            // Older admin saves could persist an empty list before visibility was configurable.
+            if (!array_key_exists('externalLinksEnabled', $stored) && empty($stored['externalLinks'])) {
+                $settings['externalLinks'] = self::defaults()['externalLinks'];
+            }
+
+            return $settings;
         } catch (\Throwable $error) {
             report($error);
             return self::defaults();
@@ -91,13 +108,23 @@ final class HomeNews
             }
         }
 
+        $director = \App\Models\DirectorMessage::first();
+        $heroStory = $areas['main']->first()?->posts->first() ?? $areas['side']->first()?->posts->first();
+
         return [
+            'sectionOrder' => $settings['sectionOrder'],
+            'hiddenSections' => $settings['hiddenSections'],
+            'externalLinks' => $settings['externalLinksEnabled'] ? $settings['externalLinks'] : [],
             'welcome' => $settings['welcome'],
             'departments' => $settings['departments'],
             'featuredPosts' => self::slides($settings),
             'mainCategories' => $areas['main'],
             'sidebarCategories' => $areas['side'],
             'activities' => $activities,
+            'director' => $director,
+            'heroStory' => $heroStory,
+            'heroPanel' => $settings['heroPanel'],
+            'heroPanelMove' => $settings['heroPanelMove'],
         ];
     }
 }

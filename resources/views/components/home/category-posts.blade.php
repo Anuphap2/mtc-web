@@ -1,12 +1,6 @@
-@props(['mainCategories', 'sidebarCategories'])
+@props(['mainCategories', 'sidebarCategories', 'externalLinks' => []])
 
 @php
-    $externalLinks = [
-        ['name' => 'สำนักงานคณะกรรมการการอาชีวศึกษา', 'url' => 'https://vec.go.th/'],
-        ['name' => 'กองบริหารงานบุคคล (HR-VEC)', 'url' => 'https://hr.vec.go.th/'],
-        ['name' => 'สถาบันการอาชีวศึกษา (IPA)', 'url' => 'https://ipa.vec.go.th/'],
-        ['name' => 'ศูนย์ความปลอดภัย (V-COP)', 'url' => 'https://v-cop.go.th/'],
-    ];
     $groups = $mainCategories->concat($sidebarCategories);
 @endphp
 <section class="wrap-site bulletin" id="home-news" x-data="{ tab: 0 }">
@@ -26,26 +20,72 @@
             @endforeach
         </div>
         <div class="bulletin-layout" :class="{filtered:tab!==0}">
-            @foreach([$mainCategories, $sidebarCategories] as $area)
-                @if($area->isNotEmpty())
-                    <div class="{{ $loop->first ? 'main-stories' : 'side-stories' }}" x-show="!tab || @js($area->pluck('id')->values()).includes(tab)">
-                        @foreach($area as $group)
-                            <section x-show="!tab || tab==={{ $group->id }}">
-                                <h3 class="group-name"><a href="{{ route('category.show',$group) }}">{{ $group->name }} ↗</a></h3>
-                                <div class="headline-list">
-                                    @foreach($group->posts as $story)
-                                        @include('components.post-card', ['compact' => !$loop->first || $area === $sidebarCategories])
-                                    @endforeach
-                                </div>
-                            </section>
-                        @endforeach
-                    </div>
-                @endif
-            @endforeach
+            @if($mainCategories->isNotEmpty())
+                <div class="main-stories" x-show="!tab || @js($mainCategories->pluck('id')->values()).includes(tab)">
+                    @foreach($mainCategories as $group)
+                        <section x-show="!tab || tab==={{ $group->id }}">
+                            <h3 class="group-name"><a href="{{ route('category.show',$group) }}">{{ $group->name }} ↗</a></h3>
+                            <div class="headline-list">
+                                @foreach($group->posts as $story)
+                                    @include('components.post-card', ['compact' => !$loop->first])
+                                @endforeach
+                            </div>
+                        </section>
+                    @endforeach
+                </div>
+            @endif
+            @if($sidebarCategories->isNotEmpty() || count($externalLinks))
+                <aside class="side-stories" x-show="!tab || @js($sidebarCategories->pluck('id')->values()).includes(tab)">
+                    @foreach($sidebarCategories as $group)
+                        <section x-show="!tab || tab==={{ $group->id }}">
+                            <h3 class="group-name"><a href="{{ route('category.show',$group) }}">{{ $group->name }} ↗</a></h3>
+                            <div class="headline-list">
+                                @foreach($group->posts as $story)
+                                    @include('components.post-card', ['compact' => true])
+                                @endforeach
+                            </div>
+                        </section>
+                    @endforeach
+                    @if(count($externalLinks))
+                        <section class="org-links" aria-labelledby="org-links-title">
+                            <h3 class="group-name" id="org-links-title">หน่วยงานที่เกี่ยวข้อง</h3>
+                            <div class="headline-list org-link-list">
+                                @foreach($externalLinks as $link)
+                                    <a class="small-story org-link-card" href="{{ $link['url'] }}" target="_blank" rel="noopener">
+                                        @if(!empty($link['imageData']))
+                                            <span class="image-shell"><img src="{{ $link['imageData'] }}" alt="" loading="lazy"></span>
+                                        @elseif(!empty($link['image']))
+                                            <span class="image-shell"><img src="{{ str_starts_with($link['image'], 'images/') ? asset($link['image']) : asset('storage/'.$link['image']) }}" alt="" loading="lazy"></span>
+                                        @else
+                                            <span class="org-link-mark" aria-hidden="true">↗</span>
+                                        @endif
+                                        <span class="org-link-name">{{ $link['name'] }}</span>
+                                    </a>
+                                @endforeach
+                            </div>
+                        </section>
+                    @endif
+                </aside>
+            @endif
         </div>
     @endif
-    <details class="org-links">
-        <summary>หน่วยงานที่เกี่ยวข้อง</summary>
-        @foreach($externalLinks as $link)<a href="{{ $link['url'] }}" target="_blank" rel="noopener">{{ $link['name'] }} ↗</a>@endforeach
-    </details>
+    @if($groups->isEmpty() && count($externalLinks))
+        <aside class="side-stories org-links-only">
+            <h2 class="group-name">หน่วยงานที่เกี่ยวข้อง</h2>
+            <div class="headline-list org-link-list">
+                @foreach($externalLinks as $link)
+                    <a class="small-story org-link-card" href="{{ $link['url'] }}" target="_blank" rel="noopener">
+                        @if(!empty($link['imageData']))
+                            <span class="image-shell"><img src="{{ $link['imageData'] }}" alt="" loading="lazy"></span>
+                        @elseif(!empty($link['image']))
+                            <span class="image-shell"><img src="{{ str_starts_with($link['image'], 'images/') ? asset($link['image']) : asset('storage/'.$link['image']) }}" alt="" loading="lazy"></span>
+                        @else
+                            <span class="org-link-mark" aria-hidden="true">↗</span>
+                        @endif
+                        <span class="org-link-name">{{ $link['name'] }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </aside>
+    @endif
 </section>

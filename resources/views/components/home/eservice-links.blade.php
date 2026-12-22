@@ -7,7 +7,7 @@
         ['ติดต่อวิทยาลัย','#contact','M5 3h4l2 5-3 2q2 4 6 6l2-3 5 2v4q0 2-3 2C10 20 4 14 3 6q0-3 2-3Z'],
     ];
 @endphp
-<nav class="shortcuts wrap-site" aria-label="บริการอิเล็กทรอนิกส์">
+<nav class="shortcuts wrap-site" id="home-services" aria-label="บริการอิเล็กทรอนิกส์">
     @foreach($services as [$name,$url,$path])
         <a href="{{ $url }}" @if(str_starts_with($url,'https:')) target="_blank" rel="noopener" @endif>
             <svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="{{ $path }}"/></svg>

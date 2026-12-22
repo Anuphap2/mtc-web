@@ -130,6 +130,8 @@ class AdminManagementTest extends TestCase
         $this->get(route('admin.home-news.edit'))->assertOk()->assertSee('ภาพต้อนรับ');
         $url = route('admin.home-news.update');
         $data = [
+            'sectionOrder' => ['shortcuts','news','courses','director','social','film','lessons'],
+            'heroPanel' => 'director', 'heroPanelMove' => true,
             'hero' => 'manual', 'limit' => 1, 'picks' => [$ids[2], $ids[0]], 'welcome' => 'ทดสอบแบนเนอร์',
             'sections' => [['category' => $category->id, 'count' => 6, 'area' => 'side']],
             'departments' => [['name' => 'สาขาทดสอบ', 'icon' => 0, 'description' => 'รายละเอียด']],

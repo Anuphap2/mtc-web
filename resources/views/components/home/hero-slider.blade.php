@@ -1,4 +1,4 @@
-@props(['featuredPosts', 'welcome','courses'])
+@props(['featuredPosts', 'welcome','courses','heroPanel'=>'none','director'=>null,'heroStory'=>null,'departments'=>[],'activities'=>collect()])
 @if($featuredPosts->isNotEmpty())
     <section class="campus" aria-label="ภาพต้อนรับ" x-data="{ current: 0 }">
         @foreach ($featuredPosts as $featured)
@@ -10,7 +10,7 @@
         @endforeach
         <div class="campus-inner">
             @if(filled($welcome))
-                <div>
+                <div class="hero-welcome">
                     <p>ยินดีต้อนรับสู่</p>
                     <h1>{{ $welcome }}</h1>
                     <div class="hero-actions">
@@ -18,6 +18,9 @@
                         @if($courses)<a href="#home-courses">สำรวจสาขาวิชา</a>@endif
                     </div>
                 </div>
+            @endif
+            @if($heroPanel !== 'none')
+                @include('components.home.hero-panel')
             @endif
             @if($featuredPosts->count() > 1)
                 <div class="campus-nav">

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\DirectorMessage;
+use App\Support\PublicCache;
 use Illuminate\Http\Request;
 
 class DirectorMessageController extends Controller
@@ -45,6 +46,8 @@ class DirectorMessageController extends Controller
         } else {
             DirectorMessage::create($validated);
         }
+
+        PublicCache::forgetContent();
 
         return redirect()->route('admin.director.edit')->with('success', 'อัปเดตข้อมูลเรียบร้อย');
     }

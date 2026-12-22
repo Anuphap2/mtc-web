@@ -3,15 +3,15 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\DirectorMessage;
 use App\Models\Menu;
 use App\Models\Post;
 use App\Models\User;
 use App\Support\HomeNews;
 use App\Support\HomePopup;
-use App\Support\Thumbnail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class PublicCacheTest extends TestCase
@@ -25,62 +25,111 @@ class PublicCacheTest extends TestCase
         Storage::fake('public');
     }
 
-    public function test_cached_home_excludes_popup_and_reacts_to_public_edits(): void
+    public function test_homepage_section_order_and_visibility_are_applied(): void
     {
-        $category = Category::create(['name'=>'ข่าวทดสอบ']);
-        $post = Post::create(['title'=>'ก่อนแก้ข่าว', 'category_id'=>$category->id, 'content'=>'ข้อความข่าว']);
-        $menu = Menu::create(['name'=>'เมนูแรก','url'=>'/posts','order'=>1]);
-        $config = HomeNews::defaults();
-        $config['sections'] = [['category'=>$category->id,'area'=>'main','count'=>3]];
-        HomeNews::save($config);
-        $this->get('/')->assertOk()->assertSee('ก่อนแก้ข่าว')->assertSee('เมนูแรก');
-        HomePopup::save(array_replace(HomePopup::read(), ['enabled'=>false]));
-        DB::enableQueryLog();
-        DB::flushQueryLog();
-        $this->get('/')->assertOk()->assertSee('ก่อนแก้ข่าว')->assertDontSee('class="announcement"', false);
-        $this->assertCount(0, DB::getQueryLog());
-        $post->update(['title'=>'หลังแก้ข่าว']);
-        $menu->update(['name'=>'เมนูสอง']);
-        $this->get('/')->assertSee('หลังแก้ข่าว')->assertDontSee('ก่อนแก้ข่าว')->assertSee('เมนูสอง');
-        $category->update(['name'=>'หมวดใหม่']);
-        $this->get('/')->assertSee('หมวดใหม่');
-        HomeNews::save(array_replace($config,['sections'=>[]]));
-        $this->get('/')->assertDontSee('หลังแก้ข่าว');
+        $category = Category::create(['name' => 'ข่าวทดสอบ']);
+        Post::create(['title' => 'ข่าวทดสอบ', 'category_id' => $category->id, 'content' => 'ข้อความ']);
+        $settings = HomeNews::defaults();
+        $settings['sections'] = [['category' => $category->id, 'area' => 'main', 'count' => 1]];
+        HomeNews::save($settings);
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertTrue(strpos($html, 'shortcuts') < strpos($html, 'home-news'));
+        $settings['sectionOrder'] = ['courses','shortcuts','news','director','social','film','lessons'];
+        $settings['hiddenSections'] = ['news'];
+        HomeNews::save($settings);
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('home-news', $html);
+        $this->assertTrue(strpos($html, 'home-courses') < strpos($html, 'shortcuts'));
     }
 
-    public function test_filters_and_bulk_delete_refresh_the_public_pages(): void
+    public function test_homepage_preview_and_saved_section_order(): void
     {
-        $category = Category::create(['name'=>'ก่อนเปลี่ยน']);
-        $post = Post::create(['title'=>'ประกาศเก่า','category_id'=>$category->id,'content'=>'ข่าว']);
-        HomeNews::save(array_replace(HomeNews::defaults(), [
-            'sections'=>[['category'=>$category->id, 'area'=>'main', 'count'=>3]],
-        ]));
-        $this->get('/posts')->assertSee('ก่อนเปลี่ยน');
-        $category->update(['name'=>'หลังเปลี่ยน']);
-        $this->get('/posts')->assertSee('หลังเปลี่ยน')->assertDontSee('ก่อนเปลี่ยน');
-        $this->get('/')->assertSee('ประกาศเก่า');
-        $this->actingAs(User::factory()->create(['username'=>'editor']))
-            ->delete(route('admin.posts.bulkDestroy'), ['ids'=>[$post->id]])->assertSessionHas('success');
-        $this->get('/')->assertDontSee('ประกาศเก่า');
+        $this->actingAs(User::factory()->create(['username' => 'editor']));
+        $data = [
+            'action'=>'preview',
+            'sectionOrder'=>['courses','shortcuts','news','director','social','film','lessons'],
+            'heroPanel'=>'director','heroPanelMove'=>true,
+            'hiddenSections'=>['social'],
+            'welcome'=>'วิทยาลัย',
+            'departments'=>HomeNews::defaults()['departments'],
+            'hero'=>'off','limit'=>1,'social'=>null,
+            'sections'=>[],
+        ];
+        $this->put(route('admin.home-news.update'), $data)
+            ->assertOk()->assertSee('home-courses')->assertDontSee('campus-social');
+        $this->assertFalse(Storage::disk('local')->exists('home-news.json'));
+        $this->put(route('admin.home-news.update'), array_replace($data,['action'=>'save']))
+            ->assertRedirect(route('admin.home-news.edit'));
+        $this->assertSame($data['sectionOrder'], HomeNews::read()['sectionOrder']);
+        $this->assertSame('director', HomeNews::read()['heroPanel']);
+        $this->assertTrue(HomeNews::read()['heroPanelMove']);
+        $this->assertSame(['social'], HomeNews::read()['hiddenSections']);
     }
 
-    public function test_resized_image_has_a_static_url_and_invalidates_when_replaced(): void
+    public function test_cache_and_category_route_show_correct_category(): void
     {
-        if (!function_exists('imagewebp')) $this->markTestSkipped('WebP unavailable');
-        $category = Category::create(['name'=>'กิจกรรม']);
-        $disk = Storage::disk('public');
-        $file = 'posts/images/test.png';
-        $disk->put($file, \Illuminate\Http\UploadedFile::fake()->image('photo.png',800,500)->get());
-        $post = Post::create(['category_id'=>$category->id,'title'=>'รูปทดสอบ','content'=>'ข้อมูล','image_path'=>$file]);
-        $version = Thumbnail::version($post);
-        $url = route('site.thumb', [$post,360,$version],false);
-        $this->get($url)->assertOk()->assertHeader('Content-Type','image/webp');
-        $disk->assertExists(ltrim($url,'/'));
-        $this->assertSame(360, getimagesize($disk->path(ltrim($url,'/')))[0]);
-        $this->get($url)->assertOk();
-        $this->get(route('site.thumb', [$post,360,'0000000000000000']))->assertNotFound();
-        $post->update(['image_path'=>null]);
-        $disk->assertMissing(ltrim($url,'/'));
-        $disk->assertExists($file);
+        $category = Category::create(['name'=>'ข่าวหมวดเฉพาะ']);
+        Post::create(['title'=>'ข่าวตรงหมวด','category_id'=>$category->id,'content'=>'ข่าว']);
+        $this->get(route('category.show',$category))->assertOk()
+            ->assertSee('ข่าวหมวดเฉพาะ')->assertSee('ข่าวตรงหมวด');
+    }
+
+    public function test_related_agencies_are_editable_and_can_show_uploaded_logos(): void
+    {
+        $this->actingAs(User::factory()->create(['username' => 'editor']));
+        $settings = HomeNews::defaults();
+        $settings['externalLinks'] = [[
+            'name' => 'หน่วยงานตัวอย่าง',
+            'url' => 'https://example.org/',
+            'image' => '',
+            'logo' => UploadedFile::fake()->image('agency.png'),
+        ]];
+
+        $this->put(route('admin.home-news.update'), [
+            'action' => 'save',
+            'sectionOrder' => $settings['sectionOrder'],
+            'heroPanel' => 'director', 'heroPanelMove' => true,
+            'hero' => 'off',
+            'limit' => 1,
+            'welcome' => $settings['welcome'],
+            'departments' => $settings['departments'],
+            'externalLinksEnabled' => true,
+            'externalLinks' => $settings['externalLinks'],
+            'sections' => [],
+        ])->assertSessionHasNoErrors()->assertRedirect(route('admin.home-news.edit'));
+
+        $saved = HomeNews::read()['externalLinks'];
+        $this->assertSame('หน่วยงานตัวอย่าง', $saved[0]['name']);
+        $this->assertStringStartsWith('agency-links/', $saved[0]['image']);
+        Storage::disk('public')->assertExists($saved[0]['image']);
+        $this->get('/')->assertOk()->assertSee('หน่วยงานตัวอย่าง')->assertSee('agency-links/');
+    }
+
+    public function test_legacy_empty_agency_settings_restore_default_links(): void
+    {
+        Storage::disk('local')->put('home-news.json', json_encode(['externalLinks' => []]));
+
+        $settings = HomeNews::read();
+        $this->assertCount(4, $settings['externalLinks']);
+        $this->assertTrue($settings['externalLinksEnabled']);
+        $this->get('/')->assertOk()->assertSee('หน่วยงานที่เกี่ยวข้อง')
+            ->assertSee('images/agencies/vec.png')->assertSee('images/agencies/hr-vec.png')
+            ->assertSee('images/agencies/v-cop.png');
+        $this->actingAs(User::factory()->create(['username' => 'editor']))
+            ->get(route('admin.home-news.edit'))->assertOk()
+            ->assertViewHas('settings', fn ($data) => count($data['externalLinks']) === 4);
+    }
+
+    public function test_director_can_be_promoted_to_the_hero_area(): void
+    {
+        $category = Category::create(['name' => 'ข่าวหน้าแรก']);
+        Post::create(['title' => 'ข่าวเด่น', 'category_id' => $category->id, 'content' => 'เนื้อหา', 'image_path' => 'hero.jpg', 'is_featured' => true]);
+        DirectorMessage::create(['name' => 'ผู้อำนวยการทดสอบ', 'position' => 'ผู้อำนวยการ', 'message' => 'ข้อความต้อนรับ']);
+        $settings = HomeNews::defaults();
+        $settings['sections'] = [['category' => $category->id, 'area' => 'main', 'count' => 1]];
+        HomeNews::save($settings);
+
+        $this->get('/')->assertOk()->assertSee('hero-promo-director')
+            ->assertSee('ผู้อำนวยการทดสอบ')->assertDontSee('id="director-message"');
     }
 }

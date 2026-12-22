@@ -1,30 +1,76 @@
 @php
-    $rows = fn ($key) => array_values(old($key, session()->hasOldInput() ? [] : $settings[$key]));
+    $rows = function ($key) use ($settings) {
+        $value = old($key, $settings[$key]);
+        if ($key === 'externalLinks' && empty($value) && !empty($settings[$key])) {
+            $value = $settings[$key];
+        }
+        return array_values($value);
+    };
     $initial = [
-        'tab' => 'banner', 'hero' => old('hero', $settings['hero']), 'picks' => $picks,
-        'sections' => $rows('sections'), 'departments' => $rows('departments'), 'seq' => 0,
+        'tab' => 'order', 'sectionOrder' => old('sectionOrder', $settings['sectionOrder']),
+        'hiddenSections' => old('hiddenSections', $settings['hiddenSections']),
+        'hero' => old('hero', $settings['hero']), 'heroPanel' => old('heroPanel', $settings['heroPanel']),
+        'heroPanelMove' => old('heroPanelMove', $settings['heroPanelMove']), 'picks' => $picks,
+        'sections' => $rows('sections'), 'departments' => $rows('departments'), 'externalLinks' => $rows('externalLinks'),
+        'externalLinksEnabled' => old('externalLinksEnabled', $settings['externalLinksEnabled']), 'seq' => 0,
     ];
 @endphp
 <x-admin-layout title="จัดหน้าแรก">
     <div class="home-studio">
-    <form method="post" class="desk entry homepage-editor" action="{{ route('admin.home-news.update') }}"
-          x-data="@js($initial)" x-init="[...departments,...sections].forEach(row => row.key = ++seq);
-              ['sections','departments','picks','hero'].forEach(key => $watch(key, () => $dispatch('draft')));
+    <form method="post" enctype="multipart/form-data" class="desk entry homepage-editor" action="{{ route('admin.home-news.update') }}"
+          x-data="@js($initial)" x-init="[...departments,...sections,...externalLinks].forEach(row => row.key = ++seq);
+              ['sections','departments','externalLinks','externalLinksEnabled','picks','hero','heroPanel','heroPanelMove','sectionOrder','hiddenSections'].forEach(key => $watch(key, () => $dispatch('draft')));
               $nextTick(() => $dispatch('draft'))"
           @invalid.capture="tab = $event.target.closest('fieldset')?.id || tab" x-cloak>
         @csrf
         @method('PUT')
         <nav class="studio-tabs" aria-label="ส่วนที่ต้องการแก้ไข">
-            @foreach(['banner' => 'ภาพต้อนรับ', 'news' => 'ข่าวหน้าแรก', 'courses' => 'สาขาวิชา'] as $id => $text)
+            @foreach(['order' => 'ลำดับหน้าแรก', 'banner' => 'ภาพต้อนรับ', 'news' => 'ข่าวหน้าแรก', 'courses' => 'สาขาวิชา', 'orgs' => 'หน่วยงานที่เกี่ยวข้อง'] as $id => $text)
                 <button type="button" data-tab="{{ $id }}" @click="tab='{{ $id }}'" :aria-pressed="tab==='{{ $id }}'">{{ $text }}</button>
             @endforeach
         </nav>
+        <fieldset id="order" x-show="tab==='order'">
+            <h2>จัดลำดับส่วนต่าง ๆ บนหน้าแรก</h2>
+            <small>เลื่อนรายการขึ้นหรือลงเพื่อเปลี่ยนตำแหน่ง กดยกเลิกการแสดงเพื่อซ่อนส่วนนั้นจากหน้าเว็บ</small>
+            <template x-for="(part,i) in sectionOrder" :key="part">
+                <div class="home-row order-row">
+                    <input type="hidden" name="sectionOrder[]" :value="part">
+                    <span class="order-name" x-text="({shortcuts:'บริการด่วน',news:'ข่าวสารและประกาศ',courses:'สาขาวิชา',director:'สารจากผู้อำนวยการ',social:'กิจกรรม Facebook',film:'วิดีโอแนะนำวิทยาลัย',lessons:'บทเรียนจากครู'})[part]"></span>
+                    <label class="tick order-toggle">
+                        <input type="checkbox" name="hiddenSections[]" :value="part" x-model="hiddenSections">
+                        ซ่อนจากหน้าแรก
+                    </label>
+                    <div class="row-tools">
+                        <button type="button" aria-label="เลื่อนส่วนขึ้น" title="เลื่อนขึ้น" :disabled="i===0" @click="sectionOrder.splice(i-1,0,sectionOrder.splice(i,1)[0])">↑</button>
+                        <button type="button" aria-label="เลื่อนส่วนลง" title="เลื่อนลง" :disabled="i===sectionOrder.length-1" @click="sectionOrder.splice(i+1,0,sectionOrder.splice(i,1)[0])">↓</button>
+                    </div>
+                </div>
+            </template>
+        </fieldset>
         <fieldset id="banner" x-show="tab==='banner'">
         <h2>ภาพแรกที่ผู้เข้าชมจะเห็น</h2>
         <small>ใช้รูปปกข่าวเป็นพื้นหลัง โดยไม่แสดงวันที่หรือหัวข้อข่าว หากเลือกหลายรูป ผู้ชมกดลูกศรเพื่อเปลี่ยนภาพได้</small>
         <label>ชื่อที่แสดงใต้คำว่า “ยินดีต้อนรับสู่”
             <input name="welcome" maxlength="80" value="{{ old('welcome', $settings['welcome']) }}" placeholder="เว้นว่างเพื่อแสดงเฉพาะภาพ">
         </label>
+        <div class="home-fields">
+            <label>ช่องเด่นด้านขวาบนภาพต้อนรับ
+                <select name="heroPanel" x-model="heroPanel">
+                    <option value="none">ไม่แสดงช่องเด่น</option>
+                    <option value="director">สารจากผู้อำนวยการ</option>
+                    <option value="news">ข่าวหน้าแรก</option>
+                    <option value="courses">สาขาวิชา</option>
+                    <option value="shortcuts">บริการด่วน</option>
+                    <option value="social">กิจกรรม Facebook</option>
+                    <option value="film">วิดีโอแนะนำวิทยาลัย</option>
+                    <option value="lessons">บทเรียนจากครู</option>
+                </select>
+            </label>
+            <label class="tick" x-show="heroPanel!=='none'">
+                <input type="checkbox" name="heroPanelMove" value="1" x-model="heroPanelMove">
+                ซ่อนส่วนนี้จากตำแหน่งเดิมด้านล่าง
+            </label>
+        </div>
         <div class="home-fields">
             <label>ใช้ภาพจาก
                 <select name="hero" x-model="hero">
@@ -129,6 +175,39 @@
             </div>
         </template>
         <button type="button" :disabled="departments.length>=60" @click="departments.push({key:++seq,name:'',description:'',url:'',icon:0,fresh:true})">+ เพิ่มสาขาวิชา</button>
+        </fieldset>
+        <fieldset id="orgs" x-show="tab==='orgs'">
+            <h2>หน่วยงานที่เกี่ยวข้อง</h2>
+            <small>เพิ่มโลโก้และลิงก์ได้ รายการจะแสดงเป็นคอลัมน์ด้านข้างข่าวสารบนหน้าแรก</small>
+            <label class="tick"><input type="checkbox" name="externalLinksEnabled" value="1" x-model="externalLinksEnabled"> แสดงรายการหน่วยงานบนหน้าแรก</label>
+            <template x-for="(row,i) in externalLinks" :key="row.key">
+                <div class="home-row agency-row">
+                    <input type="hidden" :name="'externalLinks['+i+'][image]'" :value="row.image || ''">
+                    <label>ชื่อหน่วยงาน
+                        <input required maxlength="120" :name="'externalLinks['+i+'][name]'" x-model="row.name" placeholder="เช่น หน่วยงานที่เกี่ยวข้อง">
+                    </label>
+                    <label>ลิงก์เว็บไซต์
+                        <input required type="url" maxlength="1000" :name="'externalLinks['+i+'][url]'" x-model="row.url" placeholder="https://...">
+                    </label>
+                    <div class="agency-logo-field">
+                        <template x-if="row.image">
+                            <img class="agency-logo-preview" :src="row.image.startsWith('images/') ? '{{ asset('') }}'+row.image : '{{ asset('storage') }}/'+row.image" :alt="'โลโก้ '+row.name">
+                        </template>
+                        <label>รูปหรือโลโก้หน่วยงาน (ถ้ามี)
+                            <input type="file" accept="image/png,image/jpeg,image/webp" :name="'externalLinks['+i+'][logo]'">
+                        </label>
+                        <label class="tick" x-show="row.image">
+                            <input type="checkbox" :name="'externalLinks['+i+'][removeImage]'" value="1"> เอารูปออก
+                        </label>
+                    </div>
+                    <div class="row-tools">
+                        <button type="button" aria-label="เลื่อนขึ้น" title="เลื่อนขึ้น" :disabled="i===0" @click="externalLinks.splice(i-1,0,externalLinks.splice(i,1)[0])">↑</button>
+                        <button type="button" aria-label="เลื่อนลง" title="เลื่อนลง" :disabled="i===externalLinks.length-1" @click="externalLinks.splice(i+1,0,externalLinks.splice(i,1)[0])">↓</button>
+                        <button type="button" @click="externalLinks.splice(i,1)">เอาออก</button>
+                    </div>
+                </div>
+            </template>
+            <button type="button" :disabled="externalLinks.length>=20" @click="externalLinks.push({key:++seq,name:'',url:'',image:''})">+ เพิ่มหน่วยงาน</button>
         </fieldset>
         <div class="bar home-actions">
             <button name="action" value="preview" formtarget="_blank">ดูเต็มหน้า ↗</button>

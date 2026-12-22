@@ -30,7 +30,7 @@ if (app()->environment('local') && config('filesystems.public_media_origin')) {
 // Public Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/post/{post}', [HomeController::class, 'show'])->name('post.show');
-Route::get('/category/{category}', [HomeController::class, 'allPosts'])->name('category.show');
+Route::get('/category/{category}', [HomeController::class, 'category'])->name('category.show');
 Route::get('/thumb/{post}/{width}-{version}.webp', \App\Http\Controllers\PublicThumbnail::class)
     ->whereNumber('post')->where('width', '360|720')->where('version', '[a-f0-9]{16}')->name('site.thumb')
     ->withoutMiddleware([\Illuminate\Session\Middleware\StartSession::class, \Illuminate\View\Middleware\ShareErrorsFromSession::class, \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class]);

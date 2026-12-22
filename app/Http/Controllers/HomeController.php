@@ -47,6 +47,22 @@ class HomeController extends Controller
         return view('category-show', compact('posts', 'term', 'categories', 'categoryId', 'month', 'year', 'years'));
     }
 
+    public function category(Category $category, Request $request)
+    {
+        $term = Str::substr(trim($request->string('q')->toString()), 0, 100);
+        $month = $request->integer('month');
+        $year = $request->integer('year');
+        [$categories, $first] = PublicCache::filters();
+        $years = range(now()->year, min(now()->year, (int) substr($first ?? now()->year, 0, 4) ?: now()->year));
+        $posts = $this->ranked($term)->where('category_id', $category->id)
+            ->when(in_array($year, $years), fn ($q) => $q->whereBetween('created_at', ["$year-01-01 00:00:00", "$year-12-31 23:59:59"]))
+            ->when($month >= 1 && $month <= 12, fn ($q) => $q->whereMonth('created_at', $month))
+            ->paginate(12, ['id', 'title', 'image_path', 'pdf_path', 'created_at', 'category_id'])
+            ->withQueryString();
+        $categoryId = $category->id;
+        return view('category-show', compact('posts', 'term', 'categories', 'categoryId', 'month', 'year', 'years'));
+    }
+
     public function search(Request $request)
     {
         $term = trim($request->validate(['q' => 'required|string|max:100'])['q']);

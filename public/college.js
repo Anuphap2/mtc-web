@@ -142,6 +142,7 @@
             observer.unobserve(entry.target);
         }
     },{rootMargin:'200px'}) : null;
+    document.querySelectorAll('.welcome-note').forEach(section => observer ? observer.observe(section) : section.classList.add('in-view'));
     document.querySelectorAll('.image-shell img').forEach(image => {
         observer?.observe(image);
         const loaded = () => image.parentElement.classList.add('loaded');

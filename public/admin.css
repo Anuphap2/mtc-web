@@ -250,6 +250,9 @@ main {background:#f3f6f7}
 .home-studio h2+small {margin-top:-10px}
 .home-studio fieldset>button {background:#e6f5ef;border-radius:8px}
 .home-studio .home-proof {position:sticky;top:16px;padding:0 16px 14px}
+.home-studio .agency-row {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.home-studio .agency-logo-field {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.home-studio .agency-logo-preview {width:54px;height:54px;object-fit:contain;background:#f4f7f8;border:1px solid #dce5e8;border-radius:8px;padding:4px}
 .proof-screen {height:clamp(280px,69vh,900px);position:relative;background:#dde7ed;border-radius:10px;overflow:hidden;border:1px solid #dce6ea}
 .proof-screen iframe {position:absolute;transform-origin:top left;background:white;max-width:none}
 .home-proof [role=status] {padding-top:6px}
@@ -264,3 +267,8 @@ main {background:#f3f6f7}
     .home-proof strong {font-size:14px}
 }
 @media(max-height:620px){.home-studio .home-proof{position:static}}
+
+.order-row {display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px}
+.order-name {font-weight:500}
+.order-toggle {white-space:nowrap}
+@media(max-width:560px){.order-row{grid-template-columns:minmax(0,1fr) auto}.order-toggle{grid-row:2;grid-column:1/-1}}

@@ -108,14 +108,35 @@ body:has(.announcement[open]) {overflow:hidden}
 @media(prefers-reduced-motion:reduce){.campus-photos img {transition:none}}
 
 .campus {position:relative;isolation:isolate;display:flex;align-items:end;background:#172e41;min-height:clamp(340px,39vw,650px);color:white}
-.campus img,.campus::after {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.campus>img,.campus::after {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .campus::after {content:"";z-index:-1;background:linear-gradient(0deg,rgba(4,20,36,.88),transparent 68%)}
 .campus-inner {width:min(90%,1200px);margin:0 auto;padding:48px 0;display:flex;align-items:end;flex-wrap:wrap;gap:24px}
 .campus-inner>div:first-child {min-width:0}
 .campus h1 {font-size:clamp(30px,4.3vw,68px);font-weight:600;line-height:1.25;overflow-wrap:anywhere}
-.campus p {display:flex;align-items:center;gap:14px;font-size:clamp(17px,1.6vw,24px);margin-bottom:8px}
-.campus p::before {content:"";height:3px;width:48px;background:#34d7a5}
+.campus .hero-welcome>p {display:flex;align-items:center;gap:14px;font-size:clamp(17px,1.6vw,24px);margin-bottom:8px}
+.campus .hero-welcome>p::before {content:"";height:3px;width:48px;background:#34d7a5}
 .campus-nav {margin-left:auto;display:flex;align-items:center;gap:16px;font-variant-numeric:tabular-nums}
 .campus-nav button {width:44px;height:44px;border-radius:50%;border:1px solid #fffa;background:#10213155;font-size:26px}
 .campus-nav button:hover {background:#047857}
+.hero-welcome{flex:1 1 360px;max-width:56%!important}
+.hero-promo{flex:0 1 488px;width:41%;margin-left:auto;align-self:end;min-width:300px}
+.hero-promo-card{display:flex;flex-direction:column;gap:18px;padding:24px 26px;border:1px solid #dbe5e7;border-radius:16px;background:#ffffff;color:#142e45;text-decoration:none;box-shadow:0 10px 32px rgba(7,29,45,.18);transition:border-color .2s ease,box-shadow .2s ease}
+a.hero-promo-card:hover{border-color:#9ccbc0;box-shadow:0 12px 34px rgba(7,29,45,.22)}
+.hero-promo-director{padding:26px 28px 22px}
+.hero-promo-profile{display:flex;align-items:center;gap:22px;min-width:0}
+.hero-promo-profile>img{flex:none;width:136px;height:168px;border-radius:12px;border:1px solid #e4ecee;object-fit:cover;object-position:top center;background:#ffffff}
+.hero-promo-meta{display:flex;flex-direction:column;gap:5px;min-width:0}
+.hero-promo-role{color:#006956;font-size:18px;font-weight:600;line-height:1.25}
+.hero-promo-name{color:#142e45;font-size:26px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.hero-promo-position{color:#536a79;font-size:14px;font-weight:400;line-height:1.5;text-wrap:pretty;overflow-wrap:anywhere}
+.hero-promo-message{margin:0;padding-top:16px;border-top:1px solid #e6edef;color:#1e3a4c;font-size:16.5px;font-weight:500;line-height:1.55;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.hero-promo-story,.hero-promo-list{display:grid!important;gap:9px!important;align-content:start}
+.hero-promo-story strong,.hero-promo-list strong{font-size:17px;line-height:1.4;color:#006956}
+.hero-promo-story small,.hero-promo-list small{font-size:12px;color:#536a79}
+.hero-promo-story>img{width:100%;max-height:120px;object-fit:cover;border-radius:9px}
+.hero-promo-story>span,.hero-promo-list>span{font-size:14px;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media(max-width:1080px){.hero-promo{flex:0 1 420px;width:40%}.hero-promo-director{padding:22px 22px 18px}.hero-promo-profile{gap:18px}.hero-promo-profile>img{width:116px;height:142px}.hero-promo-role{font-size:16px}.hero-promo-name{font-size:23px}.hero-promo-message{font-size:15.5px}}
+@media(max-width:880px){.hero-welcome{flex:1 1 100%;max-width:100%!important}.hero-promo{width:100%;min-width:0;max-width:520px;margin:8px 0 0}}
+@media(max-width:760px){.hero-promo-card,.hero-promo-director{padding:18px 18px 16px;gap:14px}.hero-promo-profile{gap:15px}.hero-promo-profile>img{width:96px;height:118px;border-radius:10px}.hero-promo-role{font-size:15px}.hero-promo-name{font-size:20px}.hero-promo-position{font-size:13.5px}.hero-promo-message{font-size:15px;padding-top:12px}.hero-promo-story>img{max-height:100px}}
 @media(max-width:600px){.campus-inner{padding:32px 0}.campus-nav{margin:0}}
+@media(prefers-reduced-motion:reduce){.hero-promo-card{transition:none}}
