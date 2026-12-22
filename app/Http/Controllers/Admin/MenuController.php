@@ -11,7 +11,7 @@ class MenuController extends Controller
 {
     public function index()
     {
-        $menus = Menu::with('children')
+        $menus = Menu::with('children.children')
             ->whereNull('parent_id')
             ->orderBy('order', 'asc')
             ->get();
@@ -66,18 +66,36 @@ class MenuController extends Controller
             'parent_id' => array_filter([
                 'nullable',
                 'integer',
-                Rule::exists('menus', 'id')->whereNull('parent_id'),
-                Rule::prohibitedIf($ignoreId && Menu::where('parent_id', $ignoreId)->exists()),
-                $ignoreId ? Rule::notIn([$ignoreId]) : null
+                Rule::in($this->getParentMenus($ignoreId)->pluck('id'))
             ]),
         ]);
     }
 
     private function getParentMenus(int $excludeId = null)
     {
-        $query = Menu::whereNull('parent_id')->orderBy('name', 'asc')->select('id', 'name');
-        if ($excludeId) $query->where('id', '!=', $excludeId);
-        return $query->get();
+        $menus = Menu::orderBy('name')->get(['id', 'parent_id', 'name']);
+        $groups = $menus->groupBy('parent_id');
+        $children = $groups->get($excludeId, collect());
+        $hasChildren = $excludeId && $children->isNotEmpty();
+        $hasGrandchildren = $hasChildren && $children->contains(fn ($child) => $groups->has($child->id));
+
+        $options = collect();
+        foreach ($groups->get('', collect()) as $root) {
+            if ($root->id === $excludeId || $hasGrandchildren) {
+                continue;
+            }
+            $options->push($root);
+            if (!$hasChildren) {
+                foreach ($groups->get($root->id, collect()) as $child) {
+                    if ($child->id !== $excludeId) {
+                        $child->name = $root->name.' › '.$child->name;
+                        $options->push($child);
+                    }
+                }
+            }
+        }
+
+        return $options;
     }
 
 }

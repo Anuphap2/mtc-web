@@ -16,6 +16,17 @@ use App\Http\Controllers\Admin\DirectorMessageController;
 |
 */
 
+// Local previews can use public uploads absent from a SQL-only snapshot.
+if (app()->environment('local') && config('filesystems.public_media_origin')) {
+    Route::get('/storage/{mediaPath}', function (string $mediaPath) {
+        abort_if(str_contains($mediaPath, '..'), 404);
+        $url = rtrim(config('filesystems.public_media_origin'), '/').'/storage/'
+            .implode('/', array_map('rawurlencode', explode('/', $mediaPath)));
+
+        return redirect()->away($url);
+    })->where('mediaPath', '(?:posts/(?:images|pdfs)|director)/[^/]+');
+}
+
 // Public Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/post/{post}', [HomeController::class, 'show'])->name('post.show');

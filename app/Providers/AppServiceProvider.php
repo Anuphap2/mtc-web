@@ -28,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
             // 2. ใช้ with('children') เพื่อดึงเมนูย่อยมาพร้อมกัน (Eager Loading)
             // 3. เรียงตาม 'order'
             $public_menus = Menu::whereNull('parent_id')
-                                ->with('children') // <-- ดึงเมนูย่อยมาด้วย
+                                ->with('children.children') // <-- ดึงเมนูย่อยมาด้วย
                                 ->orderBy('order', 'asc')
                                 ->get();
             

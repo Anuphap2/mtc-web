@@ -83,8 +83,8 @@
                                             fn($child) => request()->is(ltrim($child->url, '/')),
                                         );
                                     @endphp
-                                    <div x-data="{ open: false }" class="relative">
-                                        <button @click="open = !open" @click.away="open = false"
+                                    <div x-data="{ open: false }" class="relative" @click.outside="open = false" @keydown.escape="open = false">
+                                        <button @click="open = !open" :aria-expanded="open"
                                             class="flex items-center px-4 py-2 text-sm font-medium rounded-lg transition
                                             {{ $isDropdownActive
                                                 ? 'bg-tech-green/10 text-tech-green-dark font-semibold'
@@ -106,14 +106,7 @@
                                             class="absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-40 origin-top-left"
                                             style="display: none;">
                                             <div class="py-1">
-                                                @foreach ($menu->children as $child)
-                                                    <a href="{{ url($child->url) }}"
-                                                        class="block px-4 py-2 text-sm
-                                                        {{ request()->is(ltrim($child->url, '/')) ? 'text-tech-green-dark font-semibold' : 'text-gray-700' }}
-                                                        hover:bg-gray-100 hover:text-tech-green-dark">
-                                                        {{ $child->name }}
-                                                    </a>
-                                                @endforeach
+                                                @include('components.menu-children', ['items' => $menu->children])
                                             </div>
                                         </div>
                                     </div>
@@ -193,15 +186,7 @@
                                     </button>
                                     <div x-show="open" x-transition
                                         class="mt-2 space-y-1 pl-6 border-l-2 border-tech-green/50 ml-4">
-                                        @foreach ($menu->children as $child)
-                                            <a href="{{ url($child->url) }}"
-                                                class="block px-4 py-2 text-sm rounded-md
-                                                {{ request()->is(ltrim($child->url, '/'))
-                                                    ? 'text-tech-green-dark font-semibold'
-                                                    : 'text-gray-600 hover:bg-tech-slate-light/50' }}">
-                                                {{ $child->name }}
-                                            </a>
-                                        @endforeach
+                                        @include('components.menu-children', ['items' => $menu->children])
                                     </div>
                                 </div>
                             @endif

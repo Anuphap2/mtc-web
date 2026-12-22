@@ -10,8 +10,8 @@
         </div>
         <p>เรียงตามเลขลำดับจากน้อยไปมาก เลือกแก้ไขเพื่อเปลี่ยนลำดับหรือย้ายเมนูย่อย</p>
         @foreach($menus as $menu)
-            <section class="tree" data-search="{{ $menu->name }} {{ $menu->url }} {{ $menu->children->pluck('name')->join(' ') }} {{ $menu->children->pluck('url')->join(' ') }}"
-                     x-show="$el.dataset.search.toLowerCase().includes(q.trim().toLowerCase())">
+            <section class="tree"
+                     x-show="$el.textContent.toLowerCase().includes(q.trim().toLowerCase())">
                 <article>
                     <b>{{ $menu->order }}</b>
                     <div class="name">{{ $menu->name }}<small>{{ $menu->url }}</small></div>
@@ -22,8 +22,16 @@
                     <article class="branch">
                         <b>{{ $child->order }}</b>
                         <div class="name">{{ $child->name }}<small>{{ $child->url }}</small></div>
-                        @include('admin.actions', ['resource'=>'menus', 'record'=>$child])
+                        <a href="{{ route('admin.menus.create', ['parent_id'=>$child->id]) }}">＋ เพิ่มเมนูย่อย</a>
+                        @include('admin.actions', ['resource'=>'menus', 'record'=>$child, 'locked'=>$child->children->isNotEmpty()])
                     </article>
+                    @foreach($child->children as $leaf)
+                        <article class="branch" style="margin-left: 3rem">
+                            <b>{{ $leaf->order }}</b>
+                            <div class="name">{{ $leaf->name }}<small>{{ $leaf->url }}</small></div>
+                            @include('admin.actions', ['resource'=>'menus', 'record'=>$leaf])
+                        </article>
+                    @endforeach
                 @endforeach
             </section>
         @endforeach

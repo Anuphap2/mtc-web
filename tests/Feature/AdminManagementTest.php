@@ -43,6 +43,10 @@ class AdminManagementTest extends TestCase
         $this->delete(route('admin.menus.destroy', $parent))->assertSessionHas('error');
         $this->assertModelExists($child);
         $this->post('/admin/menus', ['name' => 'nested', 'url' => '#', 'order' => 1, 'parent_id' => $child->id])
+            ->assertSessionHasNoErrors();
+        $leaf = Menu::where('name', 'nested')->firstOrFail();
+        $this->get('/admin/menus')->assertSee('nested');
+        $this->post('/admin/menus', ['name' => 'fourth', 'url' => '#', 'order' => 1, 'parent_id' => $leaf->id])
             ->assertSessionHasErrors('parent_id');
     }
 }

@@ -28,6 +28,8 @@ return [
     |
     */
 
+    'public_media_origin' => env('PUBLIC_MEDIA_ORIGIN'),
+
     'disks' => [
 
         'local' => [
