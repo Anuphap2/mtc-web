@@ -1,0 +1,104 @@
+name: CI & Deploy to Plesk
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mtc-web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Lint, Build & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, sqlite3, gd, fileinfo, bcmath, curl, zip
+          coverage: none
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Check PHP syntax
+        run: find app config routes database -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Check JavaScript syntax
+        run: node --check public/college.js
+
+      - name: Verify frontend build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Prepare testing environment
+        run: |
+          mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views bootstrap/cache
+          echo "APP_KEY=base64:$(php -r 'echo base64_encode(random_bytes(32));')" >> "$GITHUB_ENV"
+
+      - name: Compile Blade templates
+        run: php artisan view:cache
+
+      - name: Run project test suite
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+        run: php artisan test --filter="ExampleTest|AdminManagementTest|HomePopupTest|PublicCacheTest|PublicSiteTest"
+
+  deploy:
+    name: Trigger Plesk Auto-Deploy
+    needs: ci
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Trigger Plesk Git webhook
+        env:
+          PLESK_WEBHOOK_URL: ${{ secrets.PLESK_WEBHOOK_URL }}
+        run: |
+          if [ -z "$PLESK_WEBHOOK_URL" ]; then
+            echo "::error::Missing PLESK_WEBHOOK_URL secret. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+          http_code=$(curl \
+            --fail \
+            --silent \
+            --show-error \
+            --max-time 60 \
+            -o /dev/null \
+            -w "%{http_code}" \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -d '{}' \
+            "$PLESK_WEBHOOK_URL")
+
+          echo "Plesk webhook triggered successfully (HTTP $http_code)."
